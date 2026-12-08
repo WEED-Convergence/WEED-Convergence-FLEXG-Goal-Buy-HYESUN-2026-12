@@ -209,7 +209,7 @@
 
     return search +
       '<div class="sec-title">목표 달성형 공동구매 리스트 <small>전체 ' + total + '개 (페이지 ' + state.page + '/' + pages + ')</small>' +
-        '<button type="button" class="btn btn-sm sec-btn" data-action="policy-open">운영 정책 보기</button></div>' +
+        '<button type="button" class="btn btn-policy sec-btn" data-action="policy-open">운영 정책 보기 ›</button></div>' +
       flashHtml() +
       '<ul class="notes">' +
         '<li>목표 수량에 도달하면 즉시 주문이 확정되고, 마감 시각까지 미달이면 참여 주문을 모두 자동 취소·환불합니다.</li>' +
@@ -259,8 +259,8 @@
         : '<button type="button" class="btn" data-action="load-product">상품 불러오기 <span class="arrow">›</span></button>' +
           '<div class="help">기존 상품찾기 팝업에서 상품을 선택합니다.</div>');
 
-    return '<div class="sec-title">' + (g ? '목표 달성형 공동구매 수정' : '목표 달성형 공동구매 등록') + (g ? ' <small>' + gbCode(g) + '</small>' : '') +
-        '<button type="button" class="btn btn-sm sec-btn" data-action="policy-open">운영 정책 보기</button></div>' +
+    return '<div class="policy-callout"><b>등록하기 전에 운영 정책을 꼭 확인해 주세요.</b> 주문이 1건이라도 들어오면 목표 수량과 진행 기간을 바꿀 수 없고, 미달이면 주문이 모두 취소·환불됩니다.' +
+        '<button type="button" class="btn btn-policy" data-action="form-tab" data-tab="policy">운영 정책 보기 ›</button></div>' +
       '<ul class="notes"><li>목표 수량과 진행 기간을 정합니다. 참여 주문이 1건이라도 생기면 바꿀 수 없습니다.</li>' +
         '<li>상품 상세에 참여 수량, 목표 수량, 마감 일시, 미달 시 취소·전액 환불 안내가 고정으로 표시되며 숨길 수 없습니다.</li></ul>' +
       (state.formErrors ? '<div class="flash error">' + esc(state.formErrors) + '</div>' : '') +
@@ -276,7 +276,7 @@
           '<div class="help">마감 일시까지 목표 수량에 도달하지 못하면 참여 주문을 모두 자동 취소하고 전액 환불합니다.</div></div></div>' +
         '<div class="f-row"><span class="s-label">상품 상세 안내</span><div class="f-ctrl" style="padding-top:9px">고정 표시 (숨길 수 없음)</div></div>' +
       '</form>' +
-      '<div class="center-btns" style="margin-top:28px"><a class="btn btn-reset btn-lg" href="' + (g ? '#/detail/' + g.group_buy_id : '#/list') + '">' + (g ? '취소' : '목록') + '</a>' +
+      '<div class="center-btns" style="margin-top:28px"><a class="btn btn-reset btn-lg" href="' + (g ? '#/detail/' + g.group_buy_id : '#/list') + '">취소</a>' +
         (locked ? '' : '<button type="submit" form="gb-form" class="btn btn-dark btn-lg">' + (g ? '저장' : '등록') + '</button>') + '</div>';
   }
 
@@ -323,6 +323,40 @@
       '상품은 준비되는 대로 발송됩니다.</div><div class="pol-talk-btn">주문 상세 보기</div></div>';
   }
 
+  function policyBody() {
+    return POLICY.map(function (s) {
+      return '<div class="pol-sec"><div class="pol-title">' + esc(s[0]) + '</div><ul>' +
+        s[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+    }).join('') +
+      '<div class="pol-sec"><div class="pol-title">고객에게 보내는 알림톡</div><ul>' +
+        '<li>목표를 달성하면 참여 고객 전원에게, 달성 후 결제한 고객에게는 결제 즉시 아래 알림톡이 자동으로 발송됩니다.</li>' +
+        '<li>미달일 때는 별도 알림톡을 보내지 않습니다. 주문이 취소될 때 기존 주문 취소 알림이 나갑니다.</li></ul>' +
+        talkSample() + '</div>';
+  }
+
+  // 등록·수정 팝업: [등록] / [운영 정책] 탭. 탭 전환은 다시 그리지 않아 입력값이 유지됩니다.
+  function formModal(id) {
+    var g = id ? GB.groupBuy(id) : null;
+    if (id && !g) return notFound();
+    var tab = state.formTab || 'form';
+    var back = g ? '#/detail/' + g.group_buy_id : '#/list';
+    var tabBtn = function (key, label) {
+      return '<button type="button" class="tab' + (key === 'policy' ? ' tab-policy' : '') + (tab === key ? ' on' : '') + '" data-action="form-tab" data-tab="' + key + '">' + label + '</button>';
+    };
+    return '<div class="modal-dim form-dim"><div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="form-title">' +
+      '<div class="modal-head"><span id="form-title">' + (g ? '목표 달성형 공동구매 수정 <small>' + gbCode(g) + '</small>' : '목표 달성형 공동구매 등록') + '</span>' +
+        '<a class="modal-x" href="' + back + '" aria-label="닫기">×</a></div>' +
+      '<div class="tabs">' + tabBtn('form', g ? '수정' : '등록') + tabBtn('policy', '운영 정책 <span class="must">필독</span>') + '</div>' +
+      '<div class="modal-body">' +
+        '<div class="tab-pane" data-pane="form"' + (tab === 'form' ? '' : ' hidden') + '>' + formPage(id) + '</div>' +
+        '<div class="tab-pane" data-pane="policy"' + (tab === 'policy' ? '' : ' hidden') + '>' +
+          '<div class="policy-lead">목표 달성형 공동구매 운영 정책 <em class="draft">초안</em><span>등록하기 전에 꼭 확인해 주세요.</span></div>' +
+          policyBody() +
+          '<div class="center-btns" style="margin:20px 0 8px"><button type="button" class="btn btn-dark btn-lg" data-action="form-tab" data-tab="form">확인했습니다, ' + (g ? '수정' : '등록') + '하기</button></div>' +
+        '</div>' +
+      '</div></div></div>';
+  }
+
   function openPolicy() {
     closePolicy();
     var wrap = document.createElement('div');
@@ -331,20 +365,16 @@
     wrap.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="policy-title">' +
       '<div class="modal-head"><span id="policy-title">목표 달성형 공동구매 운영 정책 <em class="draft">초안</em></span>' +
         '<button type="button" class="modal-x" data-action="policy-close" aria-label="닫기">×</button></div>' +
-      '<div class="modal-body">' + POLICY.map(function (s) {
-        return '<div class="pol-sec"><div class="pol-title">' + esc(s[0]) + '</div><ul>' +
-          s[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
-      }).join('') +
-        '<div class="pol-sec"><div class="pol-title">고객에게 보내는 알림톡</div><ul>' +
-          '<li>목표를 달성하면 참여 고객 전원에게, 달성 후 결제한 고객에게는 결제 즉시 아래 알림톡이 자동으로 발송됩니다.</li>' +
-          '<li>미달일 때는 별도 알림톡을 보내지 않습니다. 주문이 취소될 때 기존 주문 취소 알림이 나갑니다.</li></ul>' +
-          talkSample() + '</div>' +
-      '</div>' +
+      '<div class="modal-body">' + policyBody() + '</div>' +
       '<div class="modal-foot"><button type="button" class="btn btn-dark btn-lg" data-action="policy-close">확인</button></div></div>';
     document.body.appendChild(wrap);
   }
   function closePolicy() { var m = document.getElementById('policy-modal'); if (m) m.remove(); }
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePolicy(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (document.getElementById('policy-modal')) { closePolicy(); return; }
+    var x = document.querySelector('.form-dim .modal-x'); if (x) location.hash = x.getAttribute('href');
+  });
 
   /* ---------- 상세 ---------- */
 
@@ -441,8 +471,9 @@
   function render() {
     var r = route();
     var html;
-    if (r.name === 'new') html = formPage(null);
-    else if (r.name === 'edit') html = formPage(r.id);
+    // 등록·수정은 팝업: 뒤에는 목록(등록) 또는 상세(수정)를 그대로 보여 줍니다.
+    if (r.name === 'new') html = listPage() + formModal(null);
+    else if (r.name === 'edit') html = (GB.groupBuy(r.id) ? detailPage(r.id) : '') + formModal(r.id);
     else if (r.name === 'detail') html = detailPage(r.id);
     else html = listPage();
     main.innerHTML = html;
@@ -474,6 +505,14 @@
     if (action === 'check-all' || action === 'sort' || action === 'page-size') return;
     if (action === 'page') { state.page = id; render(); return; }
     if (action === 'policy-open') { openPolicy(); return; }
+    if (action === 'form-tab') {
+      var t = el.getAttribute('data-tab');
+      state.formTab = t;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-pane]'), function (p) { p.hidden = p.getAttribute('data-pane') !== t; });
+      Array.prototype.forEach.call(document.querySelectorAll('.tabs .tab'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === t); });
+      var body = document.querySelector('.modal-lg .modal-body'); if (body) body.scrollTop = 0;
+      return;
+    }
     if (action === 'policy-close') { closePolicy(); return; }
 
     if (action === 'load-product' || action === 'remove-product') {
@@ -635,7 +674,7 @@
   });
 
   window.addEventListener('hashchange', function () {
-    state.formErrors = null; state.formData = null;
+    state.formErrors = null; state.formData = null; state.formTab = null;
     render();
     main.scrollTop = 0;
     state.flash = null;
