@@ -240,7 +240,7 @@
     var productCtrl = '<input type="hidden" name="product_id" value="' + (picked ? picked.product_id : '') + '">' +
       (picked
         ? '<div class="picked">' + thumb(picked) + '<div class="pinfo"><span class="strong">' + esc(picked.product_name) + '</span>' +
-            '<span class="muted">상품코드 P' + picked.product_id + ' · 판매가 ' + GB.won(picked.price) + '</span></div>' +
+            '<span class="muted">판매가 ' + GB.won(picked.price) + '</span><span class="code-btn">P' + picked.product_id + '</span></div>' +
             (locked ? '' : '<button type="button" class="btn btn-sm btn-red" data-action="remove-product">삭제</button>') + '</div>'
         : '<button type="button" class="btn" data-action="load-product">상품 불러오기 <span class="arrow">›</span></button>' +
           '<div class="help">기존 상품찾기 팝업에서 상품을 선택합니다.</div>');
