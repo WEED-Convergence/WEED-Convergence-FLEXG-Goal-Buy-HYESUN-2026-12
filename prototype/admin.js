@@ -79,7 +79,6 @@
   function thumb(p) {
     return '<svg class="thumb" viewBox="0 0 52 52" role="img" aria-label="' + esc(p.product_name) + ' 상품 이미지">' + (THUMB[p.product_id] || THUMB_DEFAULT) + '</svg>';
   }
-  function gbCode(g) { return 'GB' + g.group_buy_id; }
   function refundOf(db, orderId) { return db.refunds.filter(function (r) { return r.order_id === orderId; })[0]; }
   function pendingRefunds(db, orders) {
     return orders.filter(function (o) { var r = refundOf(db, o.order_id); return r && r.status === '처리 대기'; }).length;
@@ -344,7 +343,7 @@
       return '<button type="button" class="tab' + (key === 'policy' ? ' tab-policy' : '') + (tab === key ? ' on' : '') + '" data-action="form-tab" data-tab="' + key + '">' + label + '</button>';
     };
     return '<div class="modal-dim form-dim"><div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="form-title">' +
-      '<div class="modal-head"><span id="form-title">' + (g ? '목표 달성형 공동구매 수정 <small>' + gbCode(g) + '</small>' : '목표 달성형 공동구매 등록') + '</span>' +
+      '<div class="modal-head"><span id="form-title">' + (g ? '목표 달성형 공동구매 수정' : '목표 달성형 공동구매 등록') + '</span>' +
         '<a class="modal-x" href="' + back + '" aria-label="닫기">×</a></div>' +
       '<div class="tabs">' + tabBtn('form', g ? '수정' : '등록') + tabBtn('policy', '운영 정책 <span class="must">필독</span>') + '</div>' +
       '<div class="modal-body">' +
@@ -441,7 +440,7 @@
       '</div></div>' +
 
       '<div class="sec"><div class="sec-title">기본 정보</div><table class="info">' +
-        '<tr><th>코드</th><td>' + gbCode(g) + '</td><th>상품</th><td>' + esc(p.product_name) + ' (' + GB.won(p.price) + ')</td></tr>' +
+        '<tr><th>상품</th><td colspan="3">' + esc(p.product_name) + ' (' + GB.won(p.price) + ')</td></tr>' +
         '<tr><th>시작 일시</th><td>' + fmt(g.start_at) + '</td><th>마감 일시</th><td>' + fmt(g.end_at) + '</td></tr>' +
         '<tr><th>등록 일시</th><td>' + fmt(g.created_at) + '</td><th>확정 일시</th><td>' + fmt(g.decided_at) + '</td></tr>' +
       '</table></div>' +
@@ -490,7 +489,7 @@
     var g = GB.groupBuy(id);
     if (!g) return '<div class="modal-dim form-dim"><div class="modal modal-lg"><div class="modal-head"><span>목표 달성형 공동구매 상세</span><a class="modal-x" href="#/list" aria-label="닫기">×</a></div><div class="modal-body">' + notFound() + '</div></div></div>';
     return '<div class="modal-dim form-dim"><div class="modal modal-lg modal-xl" role="dialog" aria-modal="true" aria-labelledby="detail-title">' +
-      '<div class="modal-head"><span id="detail-title">목표 달성형 공동구매 상세 <small>' + gbCode(g) + '</small></span>' +
+      '<div class="modal-head"><span id="detail-title">목표 달성형 공동구매 상세</span>' +
         '<a class="modal-x" href="#/list" aria-label="닫기">×</a></div>' +
       '<div class="modal-body">' + detailPage(id) + '</div>' +
       '<div class="modal-foot"><a class="btn btn-reset btn-lg" href="#/list">닫기</a></div></div></div>';
@@ -584,7 +583,7 @@
         if (!confirm('선택한 ' + ids.length + '건을 삭제합니다. 진행 중이고 참여 주문이 없으면 삭제, 확정된 건은 숨김 처리합니다.\n계속할까요?')) return;
         var done = { deleted: 0, hidden: 0 }, fails = [];
         ids.forEach(function (gid) {
-          try { done[GB.deleteGroupBuy(gid)] += 1; } catch (err) { fails.push(gbCode({ group_buy_id: gid }) + ': ' + err.message); }
+          try { done[GB.deleteGroupBuy(gid)] += 1; } catch (err) { fails.push(GB.product(GB.groupBuy(gid).product_id).product_name + ': ' + err.message); }
         });
         setFlash('삭제 ' + done.deleted + '건, 숨김 ' + done.hidden + '건' + (fails.length ? '\n처리하지 못한 건\n' + fails.join('\n') : ''), fails.length > 0);
         render();
