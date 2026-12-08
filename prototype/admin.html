@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>목표 달성형 공동구매 - 어드민 프로토타입</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="gnb">
+    <div class="gnb-shop">테스트쇼핑몰</div>
+    <nav class="gnb-menu">
+      <span class="gnb-home" aria-label="홈">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+      </span>
+      <span>상품<i class="n">N</i></span>
+      <span>주문</span>
+      <span>발주<i class="n">N</i></span>
+      <span>CS</span>
+      <span>정산</span>
+      <span>매출</span>
+      <span>통계</span>
+      <span class="on">회원</span>
+      <span>CRM<i class="n">N</i></span>
+      <span class="live">LIVE<i class="n">N</i></span>
+      <span>메시지</span>
+      <span>게시판</span>
+      <span>APP</span>
+      <span>셀러</span>
+      <span>제휴<i class="n">N</i></span>
+    </nav>
+    <div class="gnb-right">
+      <a class="gnb-link" href="../index.html">정책서 보기</a>
+      <button type="button" class="gnb-reset" data-action="reset">데이터 초기화</button>
+    </div>
+  </header>
+
+  <div class="frame">
+    <aside class="lnb">
+      <div class="lnb-search">
+        <span class="lnb-search-type">이름</span>
+        <span class="lnb-search-input"></span>
+      </div>
+      <div class="lnb-head">
+        <span>회원</span>
+        <span class="lnb-guide">가이드</span>
+      </div>
+      <ul class="lnb-menu" id="lnb">
+        <li><span class="lnb-item">회원목록</span></li>
+        <li><span class="lnb-item">회원등급</span></li>
+        <li><span class="lnb-item">회원가입 현황</span>
+          <ul>
+            <li><span class="lnb-sub">회원가입 현황</span></li>
+            <li><span class="lnb-sub">채널별 회원가입 현황</span></li>
+          </ul>
+        </li>
+        <li class="lnb-new"><span class="lnb-item is-group">목표 달성형 공동구매<i class="n">N</i></span>
+          <ul>
+            <li><a class="lnb-sub" data-nav="list" href="#/list">공동구매 목록</a></li>
+            <li><a class="lnb-sub" data-nav="new" href="#/new">공동구매 등록</a></li>
+            <li><a class="lnb-sub" data-nav="refunds" href="#/refunds">환불 처리<b class="lnb-count" id="refund-count"></b></a></li>
+            <li><a class="lnb-sub" data-nav="notifications" href="#/notifications">알림톡 발송 내역</a></li>
+          </ul>
+        </li>
+        <li><span class="lnb-item">정기멤버십<i class="n">N</i></span>
+          <ul>
+            <li><span class="lnb-sub">기본 설정</span></li>
+            <li><span class="lnb-sub">소개 페이지 및 약관 관리</span></li>
+            <li><span class="lnb-sub">전용 상품 관리</span></li>
+            <li><span class="lnb-sub">이용 현황</span></li>
+            <li><span class="lnb-sub">통계/현황</span></li>
+          </ul>
+        </li>
+        <li><span class="lnb-item">포인트 및 리워드</span></li>
+        <li><span class="lnb-item">포인트 사용내역</span></li>
+        <li><span class="lnb-item">리워드 현황</span>
+          <ul>
+            <li><span class="lnb-sub">리워드 매출 현황</span></li>
+            <li><span class="lnb-sub">리워드 회원가입 현황</span></li>
+            <li><span class="lnb-sub">리워드 App설치 현황</span></li>
+          </ul>
+        </li>
+      </ul>
+    </aside>
+
+    <main class="main" id="main"></main>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>
