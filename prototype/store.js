@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'goalbuy-prototype-v5';
+  var KEY = 'goalbuy-prototype-v6';
   var SHOP_NAME = '테스트쇼핑몰';
   var MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
@@ -15,7 +15,7 @@
   var OS = { WAIT: '입금 대기', PAID: '결제 완료', CONF: '주문 확정', CANCEL: '취소' };
   var PAY = ['신용카드', '간편결제', '무통장입금', '가상계좌'];
   var MANUAL = ['무통장입금', '가상계좌'];
-  var NOTI = { CONF: '주문 확정', CANCEL: '취소·환불' };
+  var NOTI = { CONF: '주문 확정' }; // 미달 때는 알림톡을 보내지 않습니다 (기존 주문 취소 알림만 발송).
 
   var db = null;
 
@@ -106,42 +106,27 @@
     g.decided_at = at;
   }
 
-  function template(type, o, refund) {
+  function template(type, o) {
     var g = findGroupBuy(o.group_buy_id);
     var p = findProduct(g.product_id);
     var c = findCustomer(o.customer_id);
     // 문구는 정책서 "5 알림톡 메시지"와 같습니다.
     var head = '[' + SHOP_NAME + '] ';
     var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
-    var d = new Date(g.end_at);
-    var p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
-    var endText = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
-    if (type === NOTI.CONF) {
-      return head + '목표 달성형 공동구매 주문 확정 안내\n\n' + c.customer_name +
-        '님, 참여하신 목표 달성형 공동구매가 목표 수량을 달성해 주문이 확정되었습니다.\n\n' +
-        '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 결제 금액: ' + num(o.amount) + '원\n■ 주문번호: ' + o.order_id +
-        '\n\n상품은 준비되는 대로 발송됩니다.';
-    }
-    var manual = refund && refund.process_type === '판매자 직접 처리';
-    var body = head + '목표 달성형 공동구매 취소·환불 안내\n\n' + c.customer_name +
-      '님, 참여하신 목표 달성형 공동구매가 마감 시각(' + endText + ')까지 목표 수량에 도달하지 못해 ' +
-      (manual ? '주문을 취소하고 전액 환불해 드립니다.' : '주문이 자동 취소되었습니다.') + '\n\n' +
-      '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 주문번호: ' + o.order_id;
-    if (!refund) return body + '\n\n입금 전 주문이라 환불할 금액이 없습니다. 입금하지 않으셔도 됩니다.';
-    body += '\n■ 환불 금액: ' + num(refund.amount) + '원 (전액)\n\n';
-    return body + (manual
-      ? '무통장입금·가상계좌로 결제하신 주문은 판매자가 환불을 처리하며, 환불과 함께 주문이 취소됩니다.'
-      : '결제하신 수단으로 전액 환불됩니다.');
+    return head + '목표 달성형 공동구매 주문 확정 안내\n\n' + c.customer_name +
+      '님, 참여하신 목표 달성형 공동구매가 목표 수량을 달성해 주문이 확정되었습니다.\n\n' +
+      '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 결제 금액: ' + num(o.amount) + '원\n■ 주문번호: ' + o.order_id +
+      '\n\n상품은 준비되는 대로 발송됩니다.';
   }
 
-  // P-07, P-09: 알림톡 발송 기록
-  function notify(o, type, at, refund) {
+  // P-07: 알림톡 발송 기록
+  function notify(o, type, at) {
     var c = findCustomer(o.customer_id);
     db.notifications.push({
       notification_id: nextId('notification'), order_id: o.order_id,
       type: type, sent_at: at, result: '성공',
       receiver: c.customer_name, phone: c.phone,
-      content: template(type, o, refund)
+      content: template(type, o)
     });
   }
 
@@ -185,15 +170,14 @@
     return r;
   }
 
-  // P-05, P-08, P-09: 마감 시각까지 미달 → 미달 취소, 참여 주문 취소·환불, 알림톡
+  // P-05, P-08, P-09: 마감 시각까지 미달 → 미달 취소, 참여 주문 취소·환불
   function closeAsFailed(g, at) {
     changeStatus(g, STATUS.FAIL, '마감 시각 미달', at);
     ordersOf(g.group_buy_id).forEach(function (o) {
       if (o.order_status === OS.CANCEL || pendingRefundOf(o)) return;
-      var refund = null;
+      // 미달 알림톡은 보내지 않습니다. 고객은 기존 주문 취소 알림을 받습니다.
       if (o.order_status === OS.WAIT) cancelOrder(o, at, '미달 자동 취소'); // P-12: 입금 대기는 바로 자동 취소
-      else refund = refundAndCancel(o, at, '미달 자동 취소');
-      notify(o, NOTI.CANCEL, at, refund);
+      else refundAndCancel(o, at, '미달 자동 취소');
     });
     // 참여 수량은 마감 시점 값으로 남겨 둡니다.
   }

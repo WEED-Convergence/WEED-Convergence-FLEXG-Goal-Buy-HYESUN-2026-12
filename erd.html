@@ -212,8 +212,8 @@
               <tbody>
                 <tr><td class="key">notification_id<span class="ko">(발송 ID)</span></td><td class="code">BIGINT PK</td><td>발송 ID</td><td class="code"></td></tr>
                 <tr><td class="key">order_id<span class="ko">(주문)</span></td><td class="code">BIGINT FK</td><td>대상 주문. 고객과 공동구매는 주문으로 찾음</td><td class="code"></td></tr>
-                <tr><td class="key">type<span class="ko">(알림 유형)</span></td><td class="code">ENUM</td><td>주문 확정 / 취소·환불</td><td class="code">P-07, P-09</td></tr>
-                <tr><td class="key">sent_at<span class="ko">(발송 일시)</span></td><td class="code">DATETIME</td><td>발송 일시</td><td class="code">P-07, P-09</td></tr>
+                <tr><td class="key">type<span class="ko">(알림 유형)</span></td><td class="code">ENUM</td><td>주문 확정 (미달 때는 발송하지 않음)</td><td class="code">P-07, P-09</td></tr>
+                <tr><td class="key">sent_at<span class="ko">(발송 일시)</span></td><td class="code">DATETIME</td><td>발송 일시</td><td class="code">P-07</td></tr>
                 <tr><td class="key">result<span class="ko">(발송 결과)</span></td><td class="code">ENUM</td><td>성공 / 실패</td><td class="code"></td></tr>
               </tbody>
             </table>
@@ -255,7 +255,7 @@
           <li><span class="aside-term">참여 수량 · P-03, P-04</span>결제 완료 주문의 quantity(주문 수량) 합을 공동구매.participated_qty(참여 수량)에 집계</li>
           <li><span class="aside-term">확정 · P-05</span>공동구매.status(상태)와 decided_at(확정 일시). 확정 후 바꾸지 않고, 변경은 상태 이력에 남김</li>
           <li><span class="aside-term">미달 처리 · P-08</span>주문.cancel_type(취소 유형) = 미달 자동 취소, 환불.process_type(처리 방식)으로 판매자 처리 구분</li>
-          <li><span class="aside-term">알림톡 · P-07, P-09</span>주문마다 알림톡 발송 1건씩 기록</li>
+          <li><span class="aside-term">알림톡 · P-07, P-09</span>달성 때 주문마다 주문 확정 알림톡 1건씩 기록. 미달 때는 보내지 않음</li>
           <li><span class="aside-term">삭제 · P-11</span>진행 중이고 참여 주문이 없으면 행 삭제. 확정 후에는 공동구매.deleted_at(삭제 일시)만 기록하고 숨김</li>
         </ul>
         <p class="aside-note">컬럼명과 타입은 정책서 기준 초안이며, 실제 DB 구조에 맞춰 조정합니다.</p>
