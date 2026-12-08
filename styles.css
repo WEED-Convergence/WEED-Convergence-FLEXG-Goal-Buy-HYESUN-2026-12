@@ -90,6 +90,7 @@ body {
 }
 
 /* 현재 섹션 강조: 이동한 섹션, 처음 열었을 때는 1번 */
+.index-list a[aria-current="page"],
 .layout:has(#overview:target) a[href="#overview"],
 .layout:has(#terms:target) a[href="#terms"],
 .layout:has(#policy:target) a[href="#policy"],
@@ -100,6 +101,7 @@ body {
   box-shadow: inset 0 0 0 1px #E5E7EB;
 }
 
+.index-list a[aria-current="page"] .index-no,
 .layout:has(#overview:target) a[href="#overview"] .index-no,
 .layout:has(#terms:target) a[href="#terms"] .index-no,
 .layout:has(#policy:target) a[href="#policy"] .index-no,
@@ -251,4 +253,142 @@ td.code {
   font-size: 12px;
   color: #6B7280;
   margin-top: 16px;
+}
+
+/* ERD */
+.col-col { width: 240px; }
+.col-type { width: 160px; }
+.col-ref { width: 120px; }
+
+.badge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 8px;
+  border: 1px solid #4F46E5;
+  border-radius: 8px;
+  background: #4F46E5;
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 20px;
+  vertical-align: middle;
+}
+
+.badge-line {
+  background: #FFFFFF;
+  color: #4F46E5;
+}
+
+.badge-muted {
+  border-color: #E5E7EB;
+  background: #FFFFFF;
+  color: #6B7280;
+}
+
+.erd-legend {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: #6B7280;
+}
+
+.erd-legend .badge {
+  margin: 0 8px 0 0;
+}
+
+.erd-board {
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 40px 0;
+}
+
+.erd-canvas {
+  position: relative;
+  width: 1040px;
+  height: 600px;
+  margin: 0 auto;
+  transform: scale(0.92);
+  transform-origin: top center;
+  margin-bottom: -48px;
+}
+
+.erd-lines {
+  position: absolute;
+  inset: 0;
+}
+
+.erd-lines path {
+  fill: none;
+  stroke: #6B7280;
+  stroke-width: 1;
+}
+
+.erd-lines text {
+  font-family: inherit;
+  font-size: 12px;
+  fill: #6B7280;
+}
+
+.erd-card {
+  position: absolute;
+  width: 240px;
+  height: 160px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #FFFFFF;
+  overflow: hidden;
+}
+
+.erd-card.is-main {
+  border-color: #4F46E5;
+}
+
+.erd-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 40px;
+  padding: 0 16px;
+  background: #FAFAFA;
+  border-bottom: 1px solid #E5E7EB;
+  font-weight: 600;
+}
+
+.erd-card ul {
+  list-style: none;
+  padding: 4px 0;
+}
+
+.erd-card li {
+  height: 23px;
+  padding: 0 16px;
+  font-size: 12px;
+  line-height: 23px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.erd-card .k {
+  display: inline-block;
+  width: 28px;
+  font-weight: 600;
+  color: #4F46E5;
+}
+
+.table-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 40px 0 12px;
+}
+
+.table-title:first-of-type {
+  margin-top: 0;
+}
+
+.table-name {
+  font-weight: 400;
+  color: #6B7280;
+  margin-left: 4px;
 }
