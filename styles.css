@@ -420,3 +420,102 @@ td.key .ko {
   color: #4F46E5;
   margin-right: 4px;
 }
+
+/* 프로토타입: 가운데에 화면을 넣습니다 */
+.content.proto {
+  padding: 24px;
+  overflow: hidden;
+}
+
+.content.proto iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 48px);
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  background: #FFFFFF;
+}
+
+/* 알림톡 미리보기 */
+.talk-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.talk-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.talk-meta {
+  padding: 16px 20px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.talk-name {
+  font-weight: 600;
+}
+
+.talk-ref {
+  font-size: 12px;
+  font-weight: 400;
+  color: #4F46E5;
+  margin-left: 4px;
+}
+
+.talk-when {
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 4px;
+}
+
+.talk-screen {
+  background: #B2C7DA;
+  padding: 24px 0;
+  display: flex;
+  justify-content: center;
+}
+
+.talk-bubble {
+  width: 300px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.talk-head {
+  background: #FAE100;
+  padding: 8px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3C1E1E;
+}
+
+.talk-img {
+  display: block;
+  width: 300px;
+  height: 150px;
+}
+
+.talk-body {
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.talk-body i {
+  font-style: normal;
+  color: #4F46E5;
+}
+
+.talk-btn {
+  margin: 0 14px 14px;
+  padding: 8px 0;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  text-align: center;
+  font-size: 12px;
+}

@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'goalbuy-prototype-v1';
+  var KEY = 'goalbuy-prototype-v3';
   var SHOP_NAME = '테스트쇼핑몰';
   var MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
@@ -110,25 +110,26 @@
     var g = findGroupBuy(o.group_buy_id);
     var p = findProduct(g.product_id);
     var c = findCustomer(o.customer_id);
+    // 문구는 정책서 "5 알림톡 메시지"와 같습니다.
     var head = '[' + SHOP_NAME + '] ';
-    var lines = [
-      '■ 상품: ' + p.product_name,
-      '■ 주문 수량: ' + o.quantity + '개',
-      '■ 주문번호: ' + o.order_id
-    ];
+    var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
+    var d = new Date(g.end_at);
+    var p2 = function (n) { return n < 10 ? '0' + n : '' + n; };
+    var endText = d.getFullYear() + '.' + p2(d.getMonth() + 1) + '.' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
     if (type === NOTI.CONF) {
-      return head + '공동구매 주문 확정 안내\n\n' + c.customer_name +
-        '님, 참여하신 공동구매가 목표 수량을 달성해 주문이 확정되었습니다.\n\n' +
-        lines.join('\n') + '\n■ 결제 금액: ' + won(o.amount) +
+      return head + '목표 달성형 공동구매 주문 확정 안내\n\n' + c.customer_name +
+        '님, 참여하신 목표 달성형 공동구매가 목표 수량을 달성해 주문이 확정되었습니다.\n\n' +
+        '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 결제 금액: ' + num(o.amount) + '원\n■ 주문번호: ' + o.order_id +
         '\n\n상품은 준비되는 대로 발송됩니다.';
     }
-    var refundLine;
-    if (!refund) refundLine = '결제 전 주문이라 환불할 금액이 없습니다.';
-    else if (refund.process_type === '판매자 직접 처리') refundLine = won(refund.amount) + ' 전액. 무통장입금·가상계좌 주문은 판매자가 환불을 처리합니다.';
-    else refundLine = won(refund.amount) + ' 전액을 결제 수단으로 환불합니다.';
-    return head + '공동구매 취소·환불 안내\n\n' + c.customer_name +
-      '님, 참여하신 공동구매가 마감 시각까지 목표 수량에 도달하지 못해 주문이 자동 취소되었습니다.\n\n' +
-      lines.join('\n') + '\n■ 환불: ' + refundLine;
+    var body = head + '목표 달성형 공동구매 취소·환불 안내\n\n' + c.customer_name +
+      '님, 참여하신 목표 달성형 공동구매가 마감 시각(' + endText + ')까지 목표 수량에 도달하지 못해 주문이 자동 취소되었습니다.\n\n' +
+      '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 주문번호: ' + o.order_id;
+    if (!refund) return body + '\n\n입금 전 주문이라 환불할 금액이 없습니다. 입금하지 않으셔도 됩니다.';
+    body += '\n■ 환불 금액: ' + num(refund.amount) + '원 (전액)\n\n';
+    return body + (refund.process_type === '판매자 직접 처리'
+      ? '무통장입금·가상계좌로 결제하신 주문은 판매자가 직접 환불을 처리합니다.'
+      : '결제하신 수단으로 전액 환불됩니다.');
   }
 
   // P-07, P-09: 알림톡 발송 기록
@@ -187,7 +188,7 @@
   function pay(o, at) {
     var g = findGroupBuy(o.group_buy_id);
     if (at >= g.end_at) fail('마감 시각 이후에는 결제할 수 없습니다. (P-04)');
-    if (g.status === STATUS.FAIL) fail('미달 취소된 공동구매입니다.');
+    if (g.status === STATUS.FAIL) fail('미달 취소된 목표 달성형 공동구매입니다.');
     o.order_status = OS.PAID;
     o.paid_at = at;
     recalc(g);
@@ -222,9 +223,9 @@
 
   function _placeOrder(d, at) {
     var g = findGroupBuy(Number(d.group_buy_id));
-    if (!g || g.deleted_at) fail('공동구매를 찾을 수 없습니다.');
-    if (g.status === STATUS.FAIL) fail('미달 취소된 공동구매에는 참여할 수 없습니다.');
-    if (at < g.start_at) fail('아직 시작하지 않은 공동구매입니다.');
+    if (!g || g.deleted_at) fail('목표 달성형 공동구매를 찾을 수 없습니다.');
+    if (g.status === STATUS.FAIL) fail('미달 취소된 목표 달성형 공동구매에는 참여할 수 없습니다.');
+    if (at < g.start_at) fail('아직 시작하지 않은 목표 달성형 공동구매입니다.');
     if (at >= g.end_at) fail('마감 시각 이후에는 결제할 수 없습니다. (P-04)');
     var q = Number(d.quantity);
     if (!Number.isInteger(q) || q < 1) fail('수량은 1 이상의 정수로 입력하세요.');
@@ -309,6 +310,25 @@
     order(d, 2, 4, '신용카드', at(-20 * HOUR));
     order(d, 8, 5, '간편결제', at(-3 * HOUR));
 
+    // 6. 지난 회차들: 페이지 확인용으로 달성·미달 취소 이력을 쌓아 둡니다.
+    var history = [
+      [101, 30, 30, true], [102, 15, 9, false], [103, 20, 20, true], [104, 25, 25, true],
+      [105, 30, 12, false], [101, 40, 40, true], [102, 20, 20, true], [103, 30, 18, false],
+      [104, 15, 15, true], [105, 20, 20, true], [101, 25, 10, false], [102, 30, 30, true],
+      [103, 10, 10, true], [104, 40, 22, false], [105, 25, 25, true], [101, 20, 20, true]
+    ];
+    history.forEach(function (h, i) {
+      var startAt = at(-(60 - i * 3) * DAY), endAt = startAt + 2 * DAY;
+      var g = _createGroupBuy({ product_id: h[0], target_qty: h[1], start_at: startAt, end_at: endAt }, startAt - HOUR);
+      var left = h[2], step = 0;
+      while (left > 0) {
+        var q = Math.min(left, 3 + (i + step) % 4);
+        order(g, 1 + (i + step) % 8, q, (i + step) % 3 === 0 ? '간편결제' : '신용카드', startAt + (step + 1) * 2 * HOUR);
+        left -= q; step += 1;
+      }
+      _processDeadlines(now);
+    });
+
     // 5. 진행 중, 참여 주문 없음 → 수정·삭제 가능
     _createGroupBuy({ product_id: 105, target_qty: 40, start_at: at(-10 * MIN), end_at: at(3 * DAY) }, at(-15 * MIN));
 
@@ -342,9 +362,9 @@
     updateGroupBuy: function (id, d) {
       return mutate(function () {
         var g = findGroupBuy(id);
-        if (!g) fail('공동구매를 찾을 수 없습니다.');
+        if (!g) fail('목표 달성형 공동구매를 찾을 수 없습니다.');
         if (ordersOf(id).length) fail('참여 주문이 있어 목표 수량과 진행 기간을 변경할 수 없습니다. (P-02)');
-        if (g.status !== STATUS.ING) fail('확정된 공동구매는 변경할 수 없습니다. (P-05)');
+        if (g.status !== STATUS.ING) fail('확정된 목표 달성형 공동구매는 변경할 수 없습니다. (P-05)');
         validate(d, true, Date.now());
         g.product_id = Number(d.product_id);
         g.target_qty = Number(d.target_qty);
@@ -358,7 +378,7 @@
     deleteGroupBuy: function (id) {
       return mutate(function () {
         var g = findGroupBuy(id);
-        if (!g) fail('공동구매를 찾을 수 없습니다.');
+        if (!g) fail('목표 달성형 공동구매를 찾을 수 없습니다.');
         if (g.status === STATUS.ING) {
           if (ordersOf(id).length) fail('진행 중에 참여 주문이 있어 삭제할 수 없습니다. (P-11)');
           db.groupBuys = db.groupBuys.filter(function (x) { return x !== g; });
@@ -409,7 +429,7 @@
     endNow: function (id) {
       return mutate(function () {
         var g = findGroupBuy(id);
-        if (!g || g.status !== STATUS.ING) fail('진행 중인 공동구매가 아닙니다.');
+        if (!g || g.status !== STATUS.ING) fail('진행 중인 목표 달성형 공동구매가 아닙니다.');
         var now = Date.now();
         if (g.start_at > now) g.start_at = now - 1;
         g.end_at = now;
