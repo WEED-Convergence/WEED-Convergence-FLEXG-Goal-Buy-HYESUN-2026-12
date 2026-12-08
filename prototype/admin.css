@@ -247,3 +247,17 @@ a.refund-alert { text-decoration: underline; }
 
 .picked { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid #DDDDDD; border-radius: 6px; max-width: 520px; }
 .picked .pinfo { flex: 1; gap: 2px; }
+
+/* 운영 정책 팝업 */
+.sec-btn { margin-left: auto; align-self: center; }
+.modal-dim { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; align-items: center; justify-content: center; z-index: 100; }
+.modal { width: 640px; max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: #FFFFFF; border-radius: 6px; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; height: 54px; padding: 0 20px; border-bottom: 1px solid #DDDDDD; font-size: 16px; font-weight: 600; color: #222222; }
+.modal-x { border: 0; background: none; font-size: 24px; line-height: 1; color: #666666; cursor: pointer; }
+.modal-body { padding: 8px 24px 4px; overflow-y: auto; }
+.pol-sec { padding: 14px 0; border-bottom: 1px solid #EEEEEE; }
+.pol-sec:last-child { border-bottom: 0; }
+.pol-title { font-size: 14px; font-weight: 600; color: #222222; margin-bottom: 8px; }
+.pol-sec ul { margin: 0; padding-left: 18px; }
+.pol-sec li { font-size: 13px; line-height: 1.7; color: #444444; }
+.modal-foot { display: flex; justify-content: center; padding: 16px; border-top: 1px solid #DDDDDD; }

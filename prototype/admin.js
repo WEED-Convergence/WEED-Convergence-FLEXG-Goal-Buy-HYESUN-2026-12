@@ -212,7 +212,7 @@
       flashHtml() +
       '<ul class="notes">' +
         '<li>목표 수량에 도달하면 즉시 주문이 확정되고, 마감 시각까지 미달이면 참여 주문을 모두 자동 취소·환불합니다.</li>' +
-        '<li>참여 주문이 1건이라도 있으면 목표 수량과 진행 기간을 변경할 수 없습니다. 확정된 목표 달성형 공동구매는 삭제하면 목록에서만 숨깁니다. <a href="../index.html#policy">정책 보기</a></li>' +
+        '<li>참여 주문이 1건이라도 있으면 목표 수량과 진행 기간을 변경할 수 없습니다. 확정된 목표 달성형 공동구매는 삭제하면 목록에서만 숨깁니다.</li>' +
         '<li>환불·취소 대기는 판매자가 환불하면서 취소해야 하는 무통장입금·가상계좌 주문 수입니다. 주문 내역에서 직접 취소·환불 처리를 진행해 주세요.</li>' +
       '</ul>' +
       '<div class="bulk"><div class="bulk-left"><span class="bulk-label">선택한 항목</span>' +
@@ -258,7 +258,8 @@
         : '<button type="button" class="btn" data-action="load-product">상품 불러오기 <span class="arrow">›</span></button>' +
           '<div class="help">기존 상품찾기 팝업에서 상품을 선택합니다.</div>');
 
-    return '<div class="sec-title">' + (g ? '목표 달성형 공동구매 수정' : '목표 달성형 공동구매 등록') + (g ? ' <small>' + gbCode(g) + '</small>' : '') + '</div>' +
+    return '<div class="sec-title">' + (g ? '목표 달성형 공동구매 수정' : '목표 달성형 공동구매 등록') + (g ? ' <small>' + gbCode(g) + '</small>' : '') +
+        '<button type="button" class="btn btn-sm sec-btn" data-action="policy-open">운영 정책 보기</button></div>' +
       '<ul class="notes"><li>목표 수량과 진행 기간을 정합니다. 참여 주문이 1건이라도 생기면 바꿀 수 없습니다.</li>' +
         '<li>상품 상세에 참여 수량, 목표 수량, 마감 일시, 미달 시 취소·전액 환불 안내가 고정으로 표시되며 숨길 수 없습니다.</li></ul>' +
       (state.formErrors ? '<div class="flash error">' + esc(state.formErrors) + '</div>' : '') +
@@ -277,6 +278,36 @@
       '<div class="center-btns" style="margin-top:28px"><a class="btn btn-reset btn-lg" href="' + (g ? '#/detail/' + g.group_buy_id : '#/list') + '">' + (g ? '취소' : '목록') + '</a>' +
         (locked ? '' : '<button type="submit" form="gb-form" class="btn btn-dark btn-lg">' + (g ? '저장' : '등록') + '</button>') + '</div>';
   }
+
+
+  /* ---------- 운영 정책 팝업 ---------- */
+
+  var POLICY = [
+    ['진행 방식', ['목표 수량과 진행 기간을 정해 등록합니다.', '결제 완료 수량만 참여 수량에 셉니다. 입금 대기 주문은 제외합니다.']],
+    ['달성', ['참여 수량이 목표 수량에 도달하는 즉시 달성으로 확정되고, 참여 주문이 모두 확정됩니다.', '달성 후에도 마감 시각까지 계속 주문을 받으며, 결제 즉시 주문이 확정됩니다.']],
+    ['미달', ['마감 시각까지 목표 수량에 도달하지 못하면 참여 주문을 모두 취소하고 전액 환불합니다.', '카드·간편결제 주문은 자동으로 취소·환불됩니다.']],
+    ['취소·환불', ['마감 때 입금 대기 중인 주문은 달성 여부와 관계없이 자동 취소됩니다.', '입금을 마친 무통장입금·가상계좌 주문은 자동으로 취소되지 않습니다. 주문 내역에서 직접 환불한 뒤 취소해 주세요.', '판매자가 취소·환불 여부를 바꿀 수 없습니다.']],
+    ['변경과 삭제', ['참여 주문이 1건이라도 생기면 목표 수량과 진행 기간을 바꿀 수 없습니다.', '진행 중이고 참여 주문이 없으면 삭제할 수 있습니다. 확정된 건은 삭제하면 목록에서만 숨깁니다.']],
+    ['상품 상세 안내', ['참여 수량, 목표 수량, 마감 일시, 미달 시 취소·전액 환불 안내가 상품 상세에 고정으로 표시되며 숨길 수 없습니다.']]
+  ];
+
+  function openPolicy() {
+    closePolicy();
+    var wrap = document.createElement('div');
+    wrap.className = 'modal-dim';
+    wrap.id = 'policy-modal';
+    wrap.innerHTML = '<div class="modal" role="dialog" aria-modal="true" aria-labelledby="policy-title">' +
+      '<div class="modal-head"><span id="policy-title">목표 달성형 공동구매 운영 정책</span>' +
+        '<button type="button" class="modal-x" data-action="policy-close" aria-label="닫기">×</button></div>' +
+      '<div class="modal-body">' + POLICY.map(function (s) {
+        return '<div class="pol-sec"><div class="pol-title">' + esc(s[0]) + '</div><ul>' +
+          s[1].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
+      }).join('') + '</div>' +
+      '<div class="modal-foot"><button type="button" class="btn btn-dark btn-lg" data-action="policy-close">확인</button></div></div>';
+    document.body.appendChild(wrap);
+  }
+  function closePolicy() { var m = document.getElementById('policy-modal'); if (m) m.remove(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closePolicy(); });
 
   /* ---------- 상세 ---------- */
 
@@ -405,6 +436,8 @@
 
     if (action === 'check-all' || action === 'sort' || action === 'page-size') return;
     if (action === 'page') { state.page = id; render(); return; }
+    if (action === 'policy-open') { openPolicy(); return; }
+    if (action === 'policy-close') { closePolicy(); return; }
 
     if (action === 'load-product' || action === 'remove-product') {
       var f = document.getElementById('gb-form');
