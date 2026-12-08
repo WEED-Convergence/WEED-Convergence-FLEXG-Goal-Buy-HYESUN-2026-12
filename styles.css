@@ -301,6 +301,7 @@ td.code {
   border: 1px solid #E5E7EB;
   border-radius: 8px;
   padding: 40px 0;
+  overflow: hidden;
 }
 
 .erd-canvas {
@@ -357,14 +358,14 @@ td.code {
 
 .erd-card ul {
   list-style: none;
-  padding: 4px 0;
+  padding: 2px 0;
 }
 
 .erd-card li {
-  height: 23px;
+  height: 22px;
   padding: 0 16px;
   font-size: 12px;
-  line-height: 23px;
+  line-height: 22px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
