@@ -177,7 +177,7 @@
       var canEdit = g.status === S.ING && !orders.length;
       return '<tr>' +
         '<td><label class="check" style="margin:0"><input type="checkbox" name="sel" value="' + g.group_buy_id + '"> ' + g.group_buy_id + '</label></td>' +
-        '<td class="left"><div class="prow">' + thumb(p) + '<div class="pinfo"><span class="tag">[목표 달성형]</span>' +
+        '<td class="left"><div class="prow">' + thumb(p) + '<div class="pinfo">' +
           '<a class="strong" href="#/detail/' + g.group_buy_id + '">' + esc(p.product_name) + '</a>' +
           '<span class="code-btn">P' + p.product_id + '</span></div></div></td>' +
         '<td><div class="qty">' + g.participated_qty + ' / ' + g.target_qty + '개</div>' + bar(g) + '<div class="muted">' + rateOf(g) + '%</div></td>' +
