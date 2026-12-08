@@ -384,7 +384,6 @@
     if (!g) return notFound();
     var p = GB.product(g.product_id);
     var orders = GB.ordersOf(id).slice().sort(function (a, b) { return b.ordered_at - a.ordered_at; });
-    var logs = db.statusLogs.filter(function (l) { return l.group_buy_id === id; });
     var refundCnt = pendingRefunds(db, orders);
     var ended = Date.now() >= g.end_at;
     var waitQty = orders.filter(function (o) { return o.order_status === OS.WAIT; }).reduce(function (s, o) { return s + o.quantity; }, 0);
@@ -412,10 +411,6 @@
           (refundPending ? '<button type="button" class="btn btn-sm btn-green" data-action="refund" data-id="' + r.refund_id + '" data-order="' + o.order_id + '">환불 후 취소</button>' : '') +
           (!canCancel && !refundPending && o.order_status !== OS.WAIT ? '-' : '') +
         '</div></td></tr>';
-    }).join('');
-
-    var logRows = logs.map(function (l) {
-      return '<tr><td>' + l.log_id + '</td><td>' + stBadge(l.from_status) + ' → ' + stBadge(l.to_status) + '</td><td>' + esc(l.reason) + '</td><td>' + fmt(l.changed_at) + '</td></tr>';
     }).join('');
 
     var customers = db.customers.map(function (c) { return '<option value="' + c.customer_id + '">' + esc(c.customer_name) + '</option>'; }).join('');
@@ -454,11 +449,7 @@
       '<div class="sec"><div class="sec-title">참여 주문 리스트 <small>전체 ' + orders.length + '건</small></div>' +
         (refundCnt ? '<div class="notice">판매자가 환불하면서 취소해야 하는 무통장입금·가상계좌 주문이 ' + refundCnt + '건 있습니다. 고객 계좌로 환불한 뒤 해당 주문의 [환불 후 취소]를 누르면 그 주문이 취소됩니다. 다른 주문에는 영향이 없습니다.</div>' : '') +
         '<table class="list"><thead><tr><th>주문번호</th><th>결제수단</th><th>고객<br>휴대폰</th><th>주문 수량<br>결제 금액</th><th>주문 상태<br>취소 유형</th><th>주문일<br>결제일</th><th>확정일<br>취소일</th><th>관리</th></tr></thead>' +
-        '<tbody>' + (orderRows || '<tr><td colspan="8" class="empty">참여 주문이 없습니다. 위의 테스트 도구로 주문을 만들어 보세요.</td></tr>') + '</tbody></table></div>' +
-
-      '<div class="sec"><div class="sec-title">상태 이력</div>' +
-        '<table class="list"><thead><tr><th>번호</th><th>상태 변경</th><th>사유</th><th>변경 일시</th></tr></thead>' +
-        '<tbody>' + (logRows || '<tr><td colspan="4" class="empty">아직 확정되지 않았습니다. 상태는 달성 또는 미달 취소로 한 번만 바뀝니다.</td></tr>') + '</tbody></table></div>';
+        '<tbody>' + (orderRows || '<tr><td colspan="8" class="empty">참여 주문이 없습니다. 위의 테스트 도구로 주문을 만들어 보세요.</td></tr>') + '</tbody></table></div>';
 
   }
 
