@@ -289,3 +289,4 @@ a.modal-x { text-decoration: none; }
 /* LNB: 하위 메뉴 없이 바로 이동 */
 a.lnb-link { position: relative; color: #FFFFFF; font-weight: 600; text-decoration: none; }
 a.lnb-link.on { color: #3DBE29; background: #26272B; box-shadow: inset 3px 0 0 #3DBE29; }
+.modal-xl { width: 1100px; }

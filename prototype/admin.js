@@ -421,8 +421,7 @@
     var customers = db.customers.map(function (c) { return '<option value="' + c.customer_id + '">' + esc(c.customer_name) + '</option>'; }).join('');
     var pays = GB.PAY.map(function (m) { return '<option>' + m + '</option>'; }).join('');
 
-    return '<div class="sec-head"><div class="sec-title">목표 달성형 공동구매 상세 <small>' + gbCode(g) + '</small></div><div class="bulk-right">' +
-        '<a class="btn btn-line" href="#/list">목록</a>' +
+    return '<div class="sec-head"><div class="sec-title"></div><div class="bulk-right">' +
         (canEdit ? '<a class="btn" href="#/edit/' + g.group_buy_id + '">수정</a>' : '') +
         (g.deleted_at ? '' : '<button type="button" class="btn btn-red" data-action="delete" data-id="' + g.group_buy_id + '">삭제</button>') +
       '</div></div>' + flashHtml() +
@@ -473,11 +472,36 @@
     var html;
     // 등록·수정은 팝업: 뒤에는 목록(등록) 또는 상세(수정)를 그대로 보여 줍니다.
     if (r.name === 'new') html = listPage() + formModal(null);
-    else if (r.name === 'edit') html = (GB.groupBuy(r.id) ? detailPage(r.id) : '') + formModal(r.id);
-    else if (r.name === 'detail') html = detailPage(r.id);
+    else if (r.name === 'edit') html = listBehind() + formModal(r.id);
+    else if (r.name === 'detail') html = listBehind() + detailModal(r.id);
     else html = listPage();
+    // 같은 화면을 다시 그릴 때는 팝업 안 스크롤 위치를 유지합니다.
+    var body = main.querySelector('.modal-lg .modal-body');
+    var keep = body && state.lastRoute === location.hash ? body.scrollTop : 0;
     main.innerHTML = html;
+    state.lastRoute = location.hash;
+    body = main.querySelector('.modal-lg .modal-body');
+    if (body) body.scrollTop = keep;
     updateNav(r);
+  }
+
+  // 팝업 뒤에 보이는 목록 (알림 문구는 팝업 안에만 보여 줍니다)
+  function listBehind() {
+    var f = state.flash; state.flash = null;
+    var html = listPage();
+    state.flash = f;
+    return html;
+  }
+
+  // 상세 팝업
+  function detailModal(id) {
+    var g = GB.groupBuy(id);
+    if (!g) return '<div class="modal-dim form-dim"><div class="modal modal-lg"><div class="modal-head"><span>목표 달성형 공동구매 상세</span><a class="modal-x" href="#/list" aria-label="닫기">×</a></div><div class="modal-body">' + notFound() + '</div></div></div>';
+    return '<div class="modal-dim form-dim"><div class="modal modal-lg modal-xl" role="dialog" aria-modal="true" aria-labelledby="detail-title">' +
+      '<div class="modal-head"><span id="detail-title">목표 달성형 공동구매 상세 <small>' + gbCode(g) + '</small></span>' +
+        '<a class="modal-x" href="#/list" aria-label="닫기">×</a></div>' +
+      '<div class="modal-body">' + detailPage(id) + '</div>' +
+      '<div class="modal-foot"><a class="btn btn-reset btn-lg" href="#/list">닫기</a></div></div></div>';
   }
 
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
