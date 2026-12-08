@@ -146,7 +146,7 @@
       var p = GB.product(g.product_id);
       var orders = db.orders.filter(function (o) { return o.group_buy_id === g.group_buy_id; });
       if (f.kw) {
-        var target = f.kwType === 'code' ? gbCode(g) : p.product_name;
+        var target = f.kwType === 'code' ? 'P' + p.product_id : p.product_name;
         if (target.toLowerCase().indexOf(f.kw.toLowerCase()) < 0) return false;
       }
       if (f.statuses.length && f.statuses.indexOf(g.status) < 0) return false;
@@ -165,7 +165,7 @@
 
     var search = searchForm('list', '목표 달성형 공동구매 검색',
       sRow(
-        sItem('검색어', '<select class="select w-120" name="kwType">' + opt('name', '상품명', f.kwType) + opt('code', '코드', f.kwType) + '</select>' +
+        sItem('검색어', '<select class="select w-120" name="kwType">' + opt('name', '상품명', f.kwType) + opt('code', '상품코드', f.kwType) + '</select>' +
           '<input class="input w-340" name="kw" value="' + esc(f.kw) + '" placeholder="검색내용을 입력해주세요.">'),
         sItem('참여 주문', radios('orders', [['all', '전체'], ['yes', '있음'], ['no', '없음']], f.orders))
       ) +
@@ -193,7 +193,7 @@
         '<td><label class="check" style="margin:0"><input type="checkbox" name="sel" value="' + g.group_buy_id + '"> ' + g.group_buy_id + '</label></td>' +
         '<td class="left"><div class="prow">' + thumb(p) + '<div class="pinfo"><span class="tag">[목표 달성형]</span>' +
           '<a class="strong" href="#/detail/' + g.group_buy_id + '">' + esc(p.product_name) + '</a>' +
-          '<a class="code-box" href="#/detail/' + g.group_buy_id + '">' + gbCode(g) + ' ›</a></div></div></td>' +
+          '<span class="muted">P' + p.product_id + '</span></div></div></td>' +
         '<td><div class="qty">' + g.participated_qty + ' / ' + g.target_qty + '개</div>' + bar(g) + '<div class="muted">' + rateOf(g) + '%</div></td>' +
         '<td>' + stBadge(g.status) + '</td>' +
         '<td>' + orders.length + '건<br><span class="muted">' + waitCnt + '건</span><br>' +
@@ -221,8 +221,8 @@
         '<div class="bulk-right"><a class="btn btn-green" href="#/new">목표 달성형 공동구매 등록 +</a>' +
           '<select class="select w-120" data-action="sort">' + opt('recent', '최근 등록순', state.sort) + opt('deadline', '마감 임박순', state.sort) + opt('rate', '달성률 높은순', state.sort) + '</select>' +
           '<select class="select w-120" data-action="page-size">' + [10, 20, 50, 100].map(function (n) { return opt(n, n + '개씩 보기', state.pageSize); }).join('') + '</select></div></div>' +
-      '<table class="list"><colgroup><col style="width:76px"><col><col style="width:150px"><col style="width:90px"><col style="width:80px"><col style="width:150px"><col style="width:120px"><col style="width:76px"></colgroup>' +
-        '<thead><tr><th><label class="check" style="margin:0"><input type="checkbox" data-action="check-all"> 번호</label></th><th>상품정보<br>코드</th><th>참여 수량 / 목표 수량<br>달성률</th><th>진행 상태</th><th>참여 주문<br>입금 대기<br>환불·취소 대기</th><th>시작일<br>마감일<br>남은 시간</th><th>등록일<br>확정일</th><th>관리</th></tr></thead>' +
+      '<table class="list"><colgroup><col style="width:76px"><col style="width:300px"><col style="width:150px"><col style="width:90px"><col style="width:80px"><col style="width:150px"><col style="width:120px"><col style="width:76px"></colgroup>' +
+        '<thead><tr><th><label class="check" style="margin:0"><input type="checkbox" data-action="check-all"> 번호</label></th><th>상품정보<br>상품코드</th><th>참여 수량 / 목표 수량<br>달성률</th><th>진행 상태</th><th>참여 주문<br>입금 대기<br>환불·취소 대기</th><th>시작일<br>마감일<br>남은 시간</th><th>등록일<br>확정일</th><th>관리</th></tr></thead>' +
         '<tbody>' + (body || '<tr><td colspan="8" class="empty">검색 결과가 없습니다.</td></tr>') + '</tbody></table>' +
       pager(state.page, pages);
   }
