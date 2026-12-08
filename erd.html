@@ -22,34 +22,13 @@
       <div class="content-inner">
         <section class="section">
           <h1>데이터 구조(ERD)</h1>
-          <p>목표 달성형 공동구매를 운영하려면 어떤 정보를 어디에 저장해야 하는지 정리한 그림입니다. 엑셀에 비유하면 "표(테이블)"가 시트 하나, "컬럼"이 열 제목, 주문 한 건·공동구매 한 건이 한 줄입니다.</p>
+          <p>목표 달성형 공동구매에 필요한 정보를 어떤 표에 저장하고, 표끼리 어떻게 이어지는지 보여 주는 그림입니다.</p>
 
-          <h2 class="table-title">한눈에 보기</h2>
-          <div class="table-wrap">
-            <table>
-              <colgroup><col class="col-term"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>표</th><th>무엇을 저장하나</th><th>구분</th></tr></thead>
-              <tbody>
-                <tr><td class="key">목표 달성형 공동구매</td><td>판매자가 등록한 목표 달성형 공동구매 한 건의 정보. 어떤 상품을, 언제까지, 몇 개 모으는지와 지금 몇 개 모였는지, 달성했는지를 담습니다. 기존 공동구매 기능과 섞이지 않도록 새 표로 만듭니다.</td><td>신규</td></tr>
-                <tr><td class="key">주문</td><td>고객이 참여한 주문 한 건. 몇 개를 어떤 결제 수단으로 샀는지, 지금 입금 대기·결제 완료·확정·취소 중 어디인지, 왜 취소됐는지를 담습니다. FLEXG 주문 표에 이 기능용 칸을 더합니다.</td><td>칸 추가</td></tr>
-                <tr><td class="key">진행 상태 이력</td><td>진행 중에서 달성 또는 미달 취소로 바뀐 순간을 남기는 기록장. "왜 취소됐나요?" 같은 문의가 오면 언제, 무슨 이유로 바뀌었는지 확인할 수 있습니다.</td><td>신규</td></tr>
-                <tr><td class="key">알림톡 발송</td><td>달성했을 때 고객에게 보낸 주문 확정 알림톡 기록. 누구에게 언제 보냈고 성공했는지 확인할 수 있습니다.</td><td>신규</td></tr>
-                <tr><td class="key">환불</td><td>취소된 주문의 환불 기록. 자동으로 환불됐는지, 판매자가 직접 환불해야 하는지(무통장입금·가상계좌)를 구분합니다.</td><td>기존</td></tr>
-                <tr><td class="key">판매자 · 상품 · 고객</td><td>FLEXG에 이미 있는 정보를 그대로 가져다 씁니다. 바뀌는 것은 없습니다.</td><td>기존</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 class="table-title">그림 읽는 법</h2>
           <div class="erd-legend">
-            <span><span class="badge">신규</span>이 기능 때문에 새로 만드는 표</span>
-            <span><span class="badge badge-line">칸 추가</span>FLEXG에 있는 표에 이 기능용 칸을 더하는 표. 실제 구조는 개발 확인 필요</span>
-            <span><span class="badge badge-muted">기존</span>있던 표를 그대로 쓰는 표</span>
+            <span><span class="badge">신규</span>새로 만드는 표</span>
+            <span><span class="badge badge-line">칸 추가</span>FLEXG 표에 칸을 더하는 표</span>
+            <span><span class="badge badge-muted">기존</span>그대로 쓰는 표</span>
           </div>
-          <ul class="aside-list erd-read">
-            <li><span class="aside-term">선과 숫자</span>선은 두 표가 서로 연결된다는 뜻입니다. 1과 N은 "하나에 여러 개"라는 뜻으로, 예를 들어 공동구매 1건에 주문이 여러 건(N) 들어옵니다. 0..1은 "없거나 하나"로, 주문 1건에 환불은 없거나 1건입니다.</li>
-            <li><span class="aside-term">PK · FK</span>PK는 줄마다 붙는 고유 번호(주민번호 같은 것), FK는 다른 표의 고유 번호를 적어 두어 연결하는 칸입니다. 예를 들어 주문 표의 "공동구매" 칸에는 어느 공동구매에 참여했는지 그 번호가 들어갑니다.</li>
-          </ul>
 
           <div class="erd-board">
             <div class="erd-canvas">
@@ -118,7 +97,7 @@
               <div class="erd-card is-main" style="left:380px;top:260px">
                 <div class="erd-card-head">목표 달성형 공동구매<span class="badge">신규</span></div>
                 <ul>
-                  <li><span class="k">PK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매 번호)</span></li>
+                  <li><span class="k">PK</span>goal_group_buy_id<span class="ko">(번호)</span></li>
                   <li><span class="k">FK</span>product_id<span class="ko">(상품)</span></li>
                   <li><span class="k">FK</span>seller_id<span class="ko">(판매자)</span></li>
                   <li>target_qty<span class="ko">(목표 수량)</span></li>
@@ -166,101 +145,6 @@
           </div>
         </section>
 
-        <section class="section">
-          <h1>표별 상세</h1>
-          <p>표마다 어떤 칸이 있고 무엇이 들어가는지 적었습니다. 영어 이름은 개발자가 쓰는 칸 이름이고, 괄호 안이 우리말 이름입니다. 근거는 1 정책의 정책 번호입니다.</p>
-
-          <h2 class="table-title">목표 달성형 공동구매 <span class="table-name">goal_group_buy</span><span class="badge">신규</span></h2>
-          <p class="table-desc">새로 만드는 표입니다. FLEXG의 기존 공동구매 표가 있는지, 있다면 함께 쓸 수 있는지 확인되지 않았기 때문에 따로 둡니다. 개발 검토에서 합칠 수 있으면 합칩니다.</p>
-          <div class="table-wrap">
-            <table>
-              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>칸</th><th>무엇이 들어가나</th><th>근거</th></tr></thead>
-              <tbody>
-                <tr><td class="key"><span class="k">PK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매 번호)</span></td><td>등록할 때 자동으로 붙는 고유 번호</td><td class="code"></td></tr>
-                <tr><td class="key"><span class="k">FK</span>product_id<span class="ko">(상품)</span></td><td>[상품 불러오기]로 고른 상품의 번호</td><td class="code">P-10</td></tr>
-                <tr><td class="key"><span class="k">FK</span>seller_id<span class="ko">(판매자)</span></td><td>등록한 판매자의 번호</td><td class="code"></td></tr>
-                <tr><td class="key">start_at<span class="ko">(시작 일시)</span></td><td>주문을 받기 시작하는 날짜와 시각. 주문이 1건이라도 들어오면 바꿀 수 없음</td><td class="code">P-02</td></tr>
-                <tr><td class="key">end_at<span class="ko">(마감 일시)</span></td><td>주문을 마감하는 날짜와 시각. 이 시각이 지나면 결제할 수 없고, 달성 여부가 결정됨. 주문이 들어오면 바꿀 수 없음</td><td class="code">P-02, P-04</td></tr>
-                <tr><td class="key">target_qty<span class="ko">(목표 수량)</span></td><td>모아야 하는 수량. 1개 이상으로 꼭 입력. 주문이 들어오면 바꿀 수 없음</td><td class="code">P-01, P-02</td></tr>
-                <tr><td class="key">participated_qty<span class="ko">(참여 수량)</span></td><td>지금까지 모인 수량. 결제를 마친 주문만 더하고, 입금 대기 주문은 세지 않음. 고객이 취소하면 그만큼 뺌</td><td class="code">P-03, P-04</td></tr>
-                <tr><td class="key">status<span class="ko">(진행 상태)</span></td><td>진행 중 / 달성 / 미달 취소 중 하나. 달성이나 미달 취소가 되면 그 뒤로는 바뀌지 않음</td><td class="code">P-05</td></tr>
-                <tr><td class="key">decided_at<span class="ko">(확정 일시)</span></td><td>달성 또는 미달 취소로 결정된 시각</td><td class="code">P-05</td></tr>
-                <tr><td class="key">deleted_at<span class="ko">(삭제 일시)</span></td><td>달성·미달로 끝난 건을 판매자가 삭제한 시각. 값이 있으면 목록과 상품 상세에서 보이지 않음 (기록은 남음)</td><td class="code">P-11</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 class="table-title">주문 <span class="table-name">order</span><span class="badge badge-line">칸 추가</span></h2>
-          <p class="table-desc">FLEXG 주문 표를 쓰고, 어느 목표 달성형 공동구매의 주문인지와 왜 취소됐는지를 적는 칸을 더합니다. <span class="badge">신규</span> 표시가 더할 칸이고, 나머지는 주문 표에 보통 있는 정보라 개발에서 기존 칸과 맞춰 봅니다.</p>
-          <div class="table-wrap">
-            <table>
-              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>칸</th><th>무엇이 들어가나</th><th>근거</th></tr></thead>
-              <tbody>
-                <tr><td class="key"><span class="k">PK</span>order_id<span class="ko">(주문번호)</span></td><td>주문할 때 자동으로 붙는 고유 번호</td><td class="code"></td></tr>
-                <tr><td class="key"><span class="k">FK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매)</span> <span class="badge">신규</span></td><td>어느 목표 달성형 공동구매에 참여한 주문인지</td><td class="code"></td></tr>
-                <tr><td class="key"><span class="k">FK</span>customer_id<span class="ko">(고객)</span></td><td>주문한 고객</td><td class="code"></td></tr>
-                <tr><td class="key">quantity<span class="ko">(주문 수량)</span></td><td>고객이 산 개수. 결제를 마치면 공동구매의 참여 수량에 더해짐</td><td class="code">P-03</td></tr>
-                <tr><td class="key">payment_method<span class="ko">(결제 수단)</span></td><td>신용카드 / 간편결제 / 무통장입금 / 가상계좌. 무통장입금·가상계좌는 취소할 때 판매자가 직접 환불함</td><td class="code">P-08</td></tr>
-                <tr><td class="key">order_status<span class="ko">(주문 상태)</span></td><td>입금 대기 → 결제 완료 → 주문 확정, 또는 취소. 달성된 뒤 들어온 주문은 결제하자마자 확정</td><td class="code">P-04, P-06</td></tr>
-                <tr><td class="key">paid_at<span class="ko">(결제 일시)</span></td><td>결제를 마친 시각. 마감 시각 뒤로는 결제할 수 없음</td><td class="code">P-04</td></tr>
-                <tr><td class="key">confirmed_at<span class="ko">(확정 일시)</span></td><td>주문이 확정된 시각</td><td class="code">P-06</td></tr>
-                <tr><td class="key">canceled_at<span class="ko">(취소 일시)</span></td><td>주문이 취소된 시각</td><td class="code">P-05, P-08</td></tr>
-                <tr><td class="key">cancel_type<span class="ko">(취소 이유)</span> <span class="badge">신규</span></td><td>고객 취소 / 미달 자동 취소 / 마감 자동 취소(마감 때까지 입금하지 않은 주문) 중 하나</td><td class="code">P-05, P-08, P-12</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 class="table-title">진행 상태 이력 <span class="table-name">goal_group_buy_status_log</span><span class="badge">신규</span></h2>
-          <p class="table-desc">진행 상태가 바뀔 때마다 한 줄씩 남깁니다. 나중에 문의가 오면 언제, 왜 바뀌었는지 확인하는 용도입니다.</p>
-          <div class="table-wrap">
-            <table>
-              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>칸</th><th>무엇이 들어가나</th><th>근거</th></tr></thead>
-              <tbody>
-                <tr><td class="key"><span class="k">PK</span>log_id<span class="ko">(기록 번호)</span></td><td>기록마다 자동으로 붙는 번호</td><td class="code"></td></tr>
-                <tr><td class="key"><span class="k">FK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매)</span></td><td>상태가 바뀐 목표 달성형 공동구매</td><td class="code"></td></tr>
-                <tr><td class="key">from_status<span class="ko">(바뀌기 전)</span></td><td>바뀌기 전 상태. 항상 진행 중</td><td class="code">P-05</td></tr>
-                <tr><td class="key">to_status<span class="ko">(바뀐 후)</span></td><td>바뀐 상태. 달성 또는 미달 취소</td><td class="code">P-05</td></tr>
-                <tr><td class="key">reason<span class="ko">(바뀐 이유)</span></td><td>목표 수량 도달 / 마감 시각 미달</td><td class="code">P-05</td></tr>
-                <tr><td class="key">changed_at<span class="ko">(바뀐 시각)</span></td><td>상태가 바뀐 날짜와 시각</td><td class="code">P-05</td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 class="table-title">알림톡 발송 <span class="table-name">notification_log</span><span class="badge">신규</span></h2>
-          <p class="table-desc">고객에게 보낸 알림톡을 한 건씩 남깁니다. 달성했을 때만 보내고, 미달일 때는 보내지 않습니다.</p>
-          <div class="table-wrap">
-            <table>
-              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>칸</th><th>무엇이 들어가나</th><th>근거</th></tr></thead>
-              <tbody>
-                <tr><td class="key"><span class="k">PK</span>notification_id<span class="ko">(발송 번호)</span></td><td>보낼 때마다 자동으로 붙는 번호</td><td class="code"></td></tr>
-                <tr><td class="key"><span class="k">FK</span>order_id<span class="ko">(주문)</span></td><td>어느 주문 때문에 보냈는지. 주문을 보면 고객과 상품을 알 수 있음</td><td class="code"></td></tr>
-                <tr><td class="key">type<span class="ko">(알림 종류)</span></td><td>주문 확정 안내 (지금은 이것 하나)</td><td class="code">P-07, P-09</td></tr>
-                <tr><td class="key">sent_at<span class="ko">(보낸 시각)</span></td><td>알림톡을 보낸 날짜와 시각</td><td class="code">P-07</td></tr>
-                <tr><td class="key">result<span class="ko">(발송 결과)</span></td><td>성공 / 실패</td><td class="code"></td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <h2 class="table-title">환불 <span class="table-name">refund</span><span class="badge badge-muted">기존</span></h2>
-          <p class="table-desc">FLEXG에 이미 있는 환불 표를 그대로 씁니다.</p>
-          <div class="table-wrap">
-            <table>
-              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>칸</th><th>무엇이 들어가나</th><th>근거</th></tr></thead>
-              <tbody>
-                <tr><td class="key"><span class="k">PK</span>refund_id<span class="ko">(환불 번호)</span></td><td>환불마다 자동으로 붙는 번호</td><td class="code"></td></tr>
-                <tr><td class="key"><span class="k">FK</span>order_id<span class="ko">(주문)</span></td><td>환불하는 주문</td><td class="code"></td></tr>
-                <tr><td class="key">amount<span class="ko">(환불 금액)</span></td><td>돌려주는 금액. 미달로 취소되면 결제 금액 전부</td><td class="code">P-08</td></tr>
-                <tr><td class="key">process_type<span class="ko">(환불 방법)</span></td><td>자동 환불(카드·간편결제) / 판매자 직접 환불(무통장입금·가상계좌, 판매자가 환불한 뒤 주문을 취소)</td><td class="code">P-08, P-12</td></tr>
-                <tr><td class="key">refunded_at<span class="ko">(환불 일시)</span></td><td>환불을 마친 시각</td><td class="code">P-08</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
       </div>
     </main>
 
@@ -269,34 +153,23 @@
         <div class="aside-ref">데이터 구조(ERD)</div>
         <h1>표 구성</h1>
         <ul class="aside-list">
-          <li><span class="aside-term">새로 만드는 표 3개</span>목표 달성형 공동구매, 진행 상태 이력, 알림톡 발송</li>
-          <li><span class="aside-term">칸을 더하는 표 1개</span>주문 (실제 구조는 개발 확인 필요)</li>
-          <li><span class="aside-term">그대로 쓰는 표 4개</span>판매자, 상품, 고객, 환불</li>
+          <li><span class="aside-term">목표 달성형 공동구매 · 신규</span>등록한 건의 상품, 목표 수량, 마감 일시, 참여 수량, 진행 상태. 기존 공동구매 표가 있는지 몰라 따로 만들고, 개발 검토에서 합칠 수 있으면 합칩니다.</li>
+          <li><span class="aside-term">주문 · 칸 추가</span>FLEXG 주문 표에 참여한 목표 달성형 공동구매와 취소 이유 칸을 더합니다.</li>
+          <li><span class="aside-term">진행 상태 이력 · 신규</span>달성·미달로 바뀐 시각과 이유. 문의 대응용 기록입니다.</li>
+          <li><span class="aside-term">알림톡 발송 · 신규</span>달성 때 보낸 주문 확정 알림톡 기록입니다.</li>
+          <li><span class="aside-term">기존</span>판매자, 상품, 고객, 환불은 그대로 씁니다.</li>
         </ul>
       </div>
 
       <div class="aside-block">
-        <h1>용어 풀이</h1>
+        <h1>그림 읽는 법</h1>
         <ul class="aside-list">
-          <li><span class="aside-term">표(테이블)</span>정보를 모아 두는 시트 하나</li>
-          <li><span class="aside-term">칸(컬럼)</span>표의 열 제목. 예: 목표 수량, 마감 일시</li>
+          <li><span class="aside-term">1 : N</span>하나에 여러 개가 이어집니다. 예: 목표 달성형 공동구매 1건에 주문 여러 건</li>
+          <li><span class="aside-term">1 : 0..1</span>없거나 하나. 예: 주문 1건에 환불은 없거나 1건</li>
           <li><span class="aside-term">PK</span>줄마다 붙는 고유 번호</li>
-          <li><span class="aside-term">FK</span>다른 표의 번호를 적어 두어 연결하는 칸</li>
-          <li><span class="aside-term">1 : N</span>하나에 여러 개가 연결됨</li>
+          <li><span class="aside-term">FK</span>다른 표의 번호를 적어 두어 표끼리 잇는 칸</li>
         </ul>
-      </div>
-
-      <div class="aside-block">
-        <h1>정책이 저장되는 곳</h1>
-        <ul class="aside-list">
-          <li><span class="aside-term">목표 수량 · P-01, P-02</span>목표 달성형 공동구매 표의 목표 수량 칸. 주문이 들어오면 바꿀 수 없습니다.</li>
-          <li><span class="aside-term">참여 수량 · P-03, P-04</span>결제를 마친 주문의 수량을 더해 목표 달성형 공동구매 표의 참여 수량 칸에 적습니다.</li>
-          <li><span class="aside-term">달성·미달 · P-05</span>목표 달성형 공동구매 표의 진행 상태와 확정 일시 칸. 바뀐 내용은 상태 이력 표에도 남깁니다.</li>
-          <li><span class="aside-term">취소·환불 · P-08, P-12</span>주문 표의 취소 이유 칸과 환불 표의 환불 방법 칸으로 자동 처리인지 판매자 처리인지 구분합니다.</li>
-          <li><span class="aside-term">알림톡 · P-07, P-09</span>달성했을 때 보낸 알림톡을 알림톡 발송 표에 한 건씩 남깁니다. 미달일 때는 보내지 않습니다.</li>
-          <li><span class="aside-term">삭제 · P-11</span>주문이 없는 진행 중 건은 지우고, 끝난 건은 목표 달성형 공동구매 표의 삭제 일시만 적어 숨깁니다.</li>
-        </ul>
-        <p class="aside-note">칸 이름은 정책서 기준 초안이며, 실제 DB 구조에 맞춰 조정합니다. 숫자·날짜 같은 저장 형식(타입)은 개발할 때 기존 FLEXG 규칙에 따라 정합니다.</p>
+        <p class="aside-note">칸 이름은 초안이며, 실제 DB 구조와 저장 형식은 개발할 때 기존 FLEXG 규칙에 맞춰 정합니다.</p>
       </div>
     </aside>
   </div>
