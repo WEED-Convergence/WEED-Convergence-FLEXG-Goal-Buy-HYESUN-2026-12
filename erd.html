@@ -151,19 +151,19 @@
           <h2 class="table-title">공동구매 <span class="table-name">group_buy</span><span class="badge badge-line">확장</span></h2>
           <div class="table-wrap">
             <table>
-              <colgroup><col class="col-col"><col class="col-type"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>근거</th></tr></thead>
+              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
+              <thead><tr><th>컬럼</th><th>설명</th><th>근거</th></tr></thead>
               <tbody>
-                <tr><td class="key">group_buy_id<span class="ko">(공동구매 ID)</span></td><td class="code">BIGINT PK</td><td>공동구매 ID</td><td class="code"></td></tr>
-                <tr><td class="key">product_id<span class="ko">(상품)</span></td><td class="code">BIGINT FK</td><td>상품</td><td class="code">P-10</td></tr>
-                <tr><td class="key">seller_id<span class="ko">(판매자)</span></td><td class="code">BIGINT FK</td><td>판매자</td><td class="code"></td></tr>
-                <tr><td class="key">start_at<span class="ko">(시작 일시)</span></td><td class="code">DATETIME</td><td>진행 시작 일시. 참여 주문이 있으면 변경 불가</td><td class="code">P-02</td></tr>
-                <tr><td class="key">end_at<span class="ko">(마감 일시)</span></td><td class="code">DATETIME</td><td>마감 일시. 참여 주문이 있으면 변경 불가</td><td class="code">P-02, P-04</td></tr>
-                <tr><td class="key">target_qty<span class="ko">(목표 수량)</span> <span class="badge">신규</span></td><td class="code">INT NOT NULL</td><td>목표 수량. 1 이상의 정수, 등록 시 필수. 참여 주문이 있으면 변경 불가</td><td class="code">P-01, P-02</td></tr>
-                <tr><td class="key">participated_qty<span class="ko">(참여 수량)</span> <span class="badge">신규</span></td><td class="code">INT</td><td>참여 수량. 결제 완료 주문 수량의 합이며 고객 취소 시 차감. 마감 때 입금 대기 주문은 제외</td><td class="code">P-03, P-04</td></tr>
-                <tr><td class="key">status<span class="ko">(상태)</span> <span class="badge">신규</span></td><td class="code">ENUM</td><td>진행 중 / 달성 / 미달 취소. 달성 또는 미달 취소로 확정되면 변경 불가</td><td class="code">P-05</td></tr>
-                <tr><td class="key">decided_at<span class="ko">(확정 일시)</span> <span class="badge">신규</span></td><td class="code">DATETIME</td><td>달성 또는 미달 취소로 확정된 일시</td><td class="code">P-05</td></tr>
-                <tr><td class="key">deleted_at<span class="ko">(삭제 일시)</span> <span class="badge">신규</span></td><td class="code">DATETIME</td><td>확정된 공동구매를 삭제한 일시. 값이 있으면 판매자 목록과 상품 상세에서 숨김</td><td class="code">P-11</td></tr>
+                <tr><td class="key"><span class="k">PK</span>group_buy_id<span class="ko">(공동구매 ID)</span></td><td>공동구매 ID</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">FK</span>product_id<span class="ko">(상품)</span></td><td>상품</td><td class="code">P-10</td></tr>
+                <tr><td class="key"><span class="k">FK</span>seller_id<span class="ko">(판매자)</span></td><td>판매자</td><td class="code"></td></tr>
+                <tr><td class="key">start_at<span class="ko">(시작 일시)</span></td><td>진행 시작 일시. 참여 주문이 있으면 변경 불가</td><td class="code">P-02</td></tr>
+                <tr><td class="key">end_at<span class="ko">(마감 일시)</span></td><td>마감 일시. 참여 주문이 있으면 변경 불가</td><td class="code">P-02, P-04</td></tr>
+                <tr><td class="key">target_qty<span class="ko">(목표 수량)</span> <span class="badge">신규</span></td><td>목표 수량. 1 이상의 정수, 등록 시 필수. 참여 주문이 있으면 변경 불가</td><td class="code">P-01, P-02</td></tr>
+                <tr><td class="key">participated_qty<span class="ko">(참여 수량)</span> <span class="badge">신규</span></td><td>참여 수량. 결제 완료 주문 수량의 합이며 고객 취소 시 차감. 마감 때 입금 대기 주문은 제외</td><td class="code">P-03, P-04</td></tr>
+                <tr><td class="key">status<span class="ko">(상태)</span> <span class="badge">신규</span></td><td>진행 중 / 달성 / 미달 취소. 달성 또는 미달 취소로 확정되면 변경 불가</td><td class="code">P-05</td></tr>
+                <tr><td class="key">decided_at<span class="ko">(확정 일시)</span> <span class="badge">신규</span></td><td>달성 또는 미달 취소로 확정된 일시</td><td class="code">P-05</td></tr>
+                <tr><td class="key">deleted_at<span class="ko">(삭제 일시)</span> <span class="badge">신규</span></td><td>확정된 공동구매를 삭제한 일시. 값이 있으면 판매자 목록과 상품 상세에서 숨김</td><td class="code">P-11</td></tr>
               </tbody>
             </table>
           </div>
@@ -171,19 +171,19 @@
           <h2 class="table-title">주문 <span class="table-name">order</span><span class="badge badge-line">확장</span></h2>
           <div class="table-wrap">
             <table>
-              <colgroup><col class="col-col"><col class="col-type"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>근거</th></tr></thead>
+              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
+              <thead><tr><th>컬럼</th><th>설명</th><th>근거</th></tr></thead>
               <tbody>
-                <tr><td class="key">order_id<span class="ko">(주문 ID)</span></td><td class="code">BIGINT PK</td><td>주문 ID</td><td class="code"></td></tr>
-                <tr><td class="key">group_buy_id<span class="ko">(공동구매)</span></td><td class="code">BIGINT FK</td><td>참여한 공동구매</td><td class="code"></td></tr>
-                <tr><td class="key">customer_id<span class="ko">(고객)</span></td><td class="code">BIGINT FK</td><td>주문 고객</td><td class="code"></td></tr>
-                <tr><td class="key">quantity<span class="ko">(주문 수량)</span></td><td class="code">INT</td><td>주문 수량. 결제 완료 시 참여 수량에 더함</td><td class="code">P-03</td></tr>
-                <tr><td class="key">payment_method<span class="ko">(결제 수단)</span></td><td class="code">ENUM</td><td>결제 수단. 무통장입금·가상계좌는 판매자가 환불 처리</td><td class="code">P-08</td></tr>
-                <tr><td class="key">order_status<span class="ko">(주문 상태)</span></td><td class="code">ENUM</td><td>입금 대기 / 결제 완료 / 주문 확정 / 취소. 달성 후 결제 완료 주문은 결제 즉시 확정</td><td class="code">P-04, P-06</td></tr>
-                <tr><td class="key">paid_at<span class="ko">(결제 일시)</span></td><td class="code">DATETIME</td><td>결제 완료 일시. 마감 시각 이후 결제 불가</td><td class="code">P-04</td></tr>
-                <tr><td class="key">confirmed_at<span class="ko">(확정 일시)</span></td><td class="code">DATETIME</td><td>주문 확정 일시</td><td class="code">P-06</td></tr>
-                <tr><td class="key">canceled_at<span class="ko">(취소 일시)</span></td><td class="code">DATETIME</td><td>취소 일시</td><td class="code">P-05, P-08</td></tr>
-                <tr><td class="key">cancel_type<span class="ko">(취소 유형)</span> <span class="badge">신규</span></td><td class="code">ENUM</td><td>고객 취소 / 미달 자동 취소 / 마감 자동 취소 (입금 대기 주문)</td><td class="code">P-05, P-08, P-12</td></tr>
+                <tr><td class="key"><span class="k">PK</span>order_id<span class="ko">(주문 ID)</span></td><td>주문 ID</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">FK</span>group_buy_id<span class="ko">(공동구매)</span></td><td>참여한 공동구매</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">FK</span>customer_id<span class="ko">(고객)</span></td><td>주문 고객</td><td class="code"></td></tr>
+                <tr><td class="key">quantity<span class="ko">(주문 수량)</span></td><td>주문 수량. 결제 완료 시 참여 수량에 더함</td><td class="code">P-03</td></tr>
+                <tr><td class="key">payment_method<span class="ko">(결제 수단)</span></td><td>결제 수단. 무통장입금·가상계좌는 판매자가 환불 처리</td><td class="code">P-08</td></tr>
+                <tr><td class="key">order_status<span class="ko">(주문 상태)</span></td><td>입금 대기 / 결제 완료 / 주문 확정 / 취소. 달성 후 결제 완료 주문은 결제 즉시 확정</td><td class="code">P-04, P-06</td></tr>
+                <tr><td class="key">paid_at<span class="ko">(결제 일시)</span></td><td>결제 완료 일시. 마감 시각 이후 결제 불가</td><td class="code">P-04</td></tr>
+                <tr><td class="key">confirmed_at<span class="ko">(확정 일시)</span></td><td>주문 확정 일시</td><td class="code">P-06</td></tr>
+                <tr><td class="key">canceled_at<span class="ko">(취소 일시)</span></td><td>취소 일시</td><td class="code">P-05, P-08</td></tr>
+                <tr><td class="key">cancel_type<span class="ko">(취소 유형)</span> <span class="badge">신규</span></td><td>고객 취소 / 미달 자동 취소 / 마감 자동 취소 (입금 대기 주문)</td><td class="code">P-05, P-08, P-12</td></tr>
               </tbody>
             </table>
           </div>
@@ -191,15 +191,15 @@
           <h2 class="table-title">공동구매 상태 이력 <span class="table-name">group_buy_status_log</span><span class="badge">신규</span></h2>
           <div class="table-wrap">
             <table>
-              <colgroup><col class="col-col"><col class="col-type"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>근거</th></tr></thead>
+              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
+              <thead><tr><th>컬럼</th><th>설명</th><th>근거</th></tr></thead>
               <tbody>
-                <tr><td class="key">log_id<span class="ko">(이력 ID)</span></td><td class="code">BIGINT PK</td><td>이력 ID</td><td class="code"></td></tr>
-                <tr><td class="key">group_buy_id<span class="ko">(공동구매)</span></td><td class="code">BIGINT FK</td><td>공동구매</td><td class="code"></td></tr>
-                <tr><td class="key">from_status<span class="ko">(변경 전 상태)</span></td><td class="code">ENUM</td><td>변경 전 상태 (진행 중)</td><td class="code">P-05</td></tr>
-                <tr><td class="key">to_status<span class="ko">(변경 후 상태)</span></td><td class="code">ENUM</td><td>변경 후 상태 (달성 / 미달 취소)</td><td class="code">P-05</td></tr>
-                <tr><td class="key">reason<span class="ko">(변경 사유)</span></td><td class="code">ENUM</td><td>목표 수량 도달 / 마감 시각 미달</td><td class="code">P-05</td></tr>
-                <tr><td class="key">changed_at<span class="ko">(변경 일시)</span></td><td class="code">DATETIME</td><td>변경 일시</td><td class="code">P-05</td></tr>
+                <tr><td class="key"><span class="k">PK</span>log_id<span class="ko">(이력 ID)</span></td><td>이력 ID</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">FK</span>group_buy_id<span class="ko">(공동구매)</span></td><td>공동구매</td><td class="code"></td></tr>
+                <tr><td class="key">from_status<span class="ko">(변경 전 상태)</span></td><td>변경 전 상태 (진행 중)</td><td class="code">P-05</td></tr>
+                <tr><td class="key">to_status<span class="ko">(변경 후 상태)</span></td><td>변경 후 상태 (달성 / 미달 취소)</td><td class="code">P-05</td></tr>
+                <tr><td class="key">reason<span class="ko">(변경 사유)</span></td><td>목표 수량 도달 / 마감 시각 미달</td><td class="code">P-05</td></tr>
+                <tr><td class="key">changed_at<span class="ko">(변경 일시)</span></td><td>변경 일시</td><td class="code">P-05</td></tr>
               </tbody>
             </table>
           </div>
@@ -207,14 +207,14 @@
           <h2 class="table-title">알림톡 발송 <span class="table-name">notification_log</span><span class="badge">신규</span></h2>
           <div class="table-wrap">
             <table>
-              <colgroup><col class="col-col"><col class="col-type"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>근거</th></tr></thead>
+              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
+              <thead><tr><th>컬럼</th><th>설명</th><th>근거</th></tr></thead>
               <tbody>
-                <tr><td class="key">notification_id<span class="ko">(발송 ID)</span></td><td class="code">BIGINT PK</td><td>발송 ID</td><td class="code"></td></tr>
-                <tr><td class="key">order_id<span class="ko">(주문)</span></td><td class="code">BIGINT FK</td><td>대상 주문. 고객과 공동구매는 주문으로 찾음</td><td class="code"></td></tr>
-                <tr><td class="key">type<span class="ko">(알림 유형)</span></td><td class="code">ENUM</td><td>주문 확정 (미달 때는 발송하지 않음)</td><td class="code">P-07, P-09</td></tr>
-                <tr><td class="key">sent_at<span class="ko">(발송 일시)</span></td><td class="code">DATETIME</td><td>발송 일시</td><td class="code">P-07</td></tr>
-                <tr><td class="key">result<span class="ko">(발송 결과)</span></td><td class="code">ENUM</td><td>성공 / 실패</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">PK</span>notification_id<span class="ko">(발송 ID)</span></td><td>발송 ID</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">FK</span>order_id<span class="ko">(주문)</span></td><td>대상 주문. 고객과 공동구매는 주문으로 찾음</td><td class="code"></td></tr>
+                <tr><td class="key">type<span class="ko">(알림 유형)</span></td><td>주문 확정 (미달 때는 발송하지 않음)</td><td class="code">P-07, P-09</td></tr>
+                <tr><td class="key">sent_at<span class="ko">(발송 일시)</span></td><td>발송 일시</td><td class="code">P-07</td></tr>
+                <tr><td class="key">result<span class="ko">(발송 결과)</span></td><td>성공 / 실패</td><td class="code"></td></tr>
               </tbody>
             </table>
           </div>
@@ -222,14 +222,14 @@
           <h2 class="table-title">환불 <span class="table-name">refund</span><span class="badge badge-muted">기존</span></h2>
           <div class="table-wrap">
             <table>
-              <colgroup><col class="col-col"><col class="col-type"><col><col class="col-ref"></colgroup>
-              <thead><tr><th>컬럼</th><th>타입</th><th>설명</th><th>근거</th></tr></thead>
+              <colgroup><col class="col-col"><col><col class="col-ref"></colgroup>
+              <thead><tr><th>컬럼</th><th>설명</th><th>근거</th></tr></thead>
               <tbody>
-                <tr><td class="key">refund_id<span class="ko">(환불 ID)</span></td><td class="code">BIGINT PK</td><td>환불 ID</td><td class="code"></td></tr>
-                <tr><td class="key">order_id<span class="ko">(주문)</span></td><td class="code">BIGINT FK</td><td>환불 대상 주문</td><td class="code"></td></tr>
-                <tr><td class="key">amount<span class="ko">(환불 금액)</span></td><td class="code">INT</td><td>환불 금액. 미달 취소 시 전액</td><td class="code">P-08</td></tr>
-                <tr><td class="key">process_type<span class="ko">(처리 방식)</span></td><td class="code">ENUM</td><td>자동 환불 / 판매자 직접 처리 (무통장입금·가상계좌, 판매자가 환불하면서 주문 취소)</td><td class="code">P-08, P-12</td></tr>
-                <tr><td class="key">refunded_at<span class="ko">(환불 일시)</span></td><td class="code">DATETIME</td><td>환불 완료 일시</td><td class="code">P-08</td></tr>
+                <tr><td class="key"><span class="k">PK</span>refund_id<span class="ko">(환불 ID)</span></td><td>환불 ID</td><td class="code"></td></tr>
+                <tr><td class="key"><span class="k">FK</span>order_id<span class="ko">(주문)</span></td><td>환불 대상 주문</td><td class="code"></td></tr>
+                <tr><td class="key">amount<span class="ko">(환불 금액)</span></td><td>환불 금액. 미달 취소 시 전액</td><td class="code">P-08</td></tr>
+                <tr><td class="key">process_type<span class="ko">(처리 방식)</span></td><td>자동 환불 / 판매자 직접 처리 (무통장입금·가상계좌, 판매자가 환불하면서 주문 취소)</td><td class="code">P-08, P-12</td></tr>
+                <tr><td class="key">refunded_at<span class="ko">(환불 일시)</span></td><td>환불 완료 일시</td><td class="code">P-08</td></tr>
               </tbody>
             </table>
           </div>
@@ -258,7 +258,7 @@
           <li><span class="aside-term">알림톡 · P-07, P-09</span>달성 때 주문마다 주문 확정 알림톡 1건씩 기록. 미달 때는 보내지 않음</li>
           <li><span class="aside-term">삭제 · P-11</span>진행 중이고 참여 주문이 없으면 행 삭제. 확정 후에는 공동구매.deleted_at(삭제 일시)만 기록하고 숨김</li>
         </ul>
-        <p class="aside-note">컬럼명과 타입은 정책서 기준 초안이며, 실제 DB 구조에 맞춰 조정합니다.</p>
+        <p class="aside-note">컬럼명은 정책서 기준 초안이며, 실제 DB 구조에 맞춰 조정합니다. 타입은 기존 FLEXG 테이블 규칙에 따라 개발할 때 정합니다.</p>
       </div>
     </aside>
   </div>

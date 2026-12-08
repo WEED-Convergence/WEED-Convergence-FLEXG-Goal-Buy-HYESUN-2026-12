@@ -249,7 +249,6 @@ td.code {
 
 /* ERD */
 .col-col { width: 300px; }
-.col-type { width: 160px; }
 .col-ref { width: 120px; }
 
 .badge {
@@ -363,7 +362,8 @@ td.code {
   text-overflow: ellipsis;
 }
 
-.erd-card .k {
+.erd-card .k,
+td.key .k {
   display: inline-block;
   width: 28px;
   font-weight: 600;
