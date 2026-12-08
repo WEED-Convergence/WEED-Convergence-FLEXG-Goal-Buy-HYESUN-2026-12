@@ -435,7 +435,7 @@
         '<div class="stat"><div class="label">목표 수량</div><div class="value">' + g.target_qty + '개</div><div class="sub">등록 시 설정</div></div>' +
         '<div class="stat"><div class="label">참여 수량</div><div class="value">' + g.participated_qty + '개</div><div class="sub">결제 완료 기준' + (waitQty ? ' · 입금 대기 ' + waitQty + '개 제외' : '') + '</div></div>' +
         '<div class="stat"><div class="label">달성률</div><div class="value">' + rateOf(g) + '%</div>' + bar(g).replace('margin: 4px auto', '') + '</div>' +
-        '<div class="stat"><div class="label">진행 상태</div><div class="value" style="font-size:16px;margin-top:8px">' + stBadge(g.status) + (g.deleted_at ? ' <span class="st gray">숨김</span>' : '') + '</div><div class="sub">' + (g.decided_at ? '확정 ' + fmt(g.decided_at) : '확정 전') + '</div></div>' +
+        '<div class="stat"><div class="label">진행 상태</div><div class="value" style="font-size:16px;margin-top:8px">' + stBadge(g.status) + (g.deleted_at ? ' <span class="st gray">숨김</span>' : '') + '</div></div>' +
         '<div class="stat"><div class="label">마감까지</div><div class="value" style="font-size:16px;margin-top:8px">' + countdown(g) + '</div><div class="sub">마감 ' + fmt(g.end_at) + '</div></div>' +
       '</div></div>' +
 
