@@ -395,32 +395,6 @@ td.key .ko {
   margin-left: 4px;
 }
 
-/* CRUD */
-.col-crud-area { width: 64px; }
-.col-crud-actor { width: 72px; }
-.col-crud-ref { width: 96px; }
-.col-crud-cell { width: 76px; }
-
-.crud th,
-.crud td {
-  padding: 16px 12px;
-}
-
-.crud .c {
-  text-align: center;
-}
-
-.crud td.c {
-  font-weight: 600;
-  color: #4F46E5;
-}
-
-.crud-c {
-  font-weight: 600;
-  color: #4F46E5;
-  margin-right: 4px;
-}
-
 /* 프로토타입: 가운데에 화면을 넣습니다 */
 .content.proto {
   padding: 24px;

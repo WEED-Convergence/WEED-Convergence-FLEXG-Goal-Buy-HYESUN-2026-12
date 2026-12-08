@@ -110,7 +110,7 @@
     var g = findGroupBuy(o.group_buy_id);
     var p = findProduct(g.product_id);
     var c = findCustomer(o.customer_id);
-    // 문구는 정책서 "5 알림톡 메시지"와 같습니다.
+    // 문구는 정책서 "4 알림톡 메시지"와 같습니다.
     var head = '[' + SHOP_NAME + '] ';
     var num = function (n) { return Number(n).toLocaleString('ko-KR'); };
     return head + '목표 달성형 공동구매 주문 확정 안내\n\n' + c.customer_name +
