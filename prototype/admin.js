@@ -427,6 +427,7 @@
       '</div></div>' + flashHtml() +
 
       '<form class="tool" id="order-form" data-id="' + g.group_buy_id + '">' +
+        '<div class="tool-banner"><b>프로토타입에만 있는 기능입니다</b>실제 FLEXG 어드민에는 이 테스트 도구가 없습니다. shop 화면이 없어 고객 주문을 대신 만들어 보기 위한 임시 기능입니다.</div>' +
         '<span class="tool-title">테스트 도구</span><span class="help">샵 화면 대신 고객 주문을 만듭니다.</span>' +
         '<select class="select w-100" name="customer_id">' + customers + '</select>' +
         '<input class="input w-90" type="number" name="quantity" min="1" step="1" value="1"> 개' +

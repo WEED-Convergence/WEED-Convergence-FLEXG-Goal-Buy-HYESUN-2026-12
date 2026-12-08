@@ -290,3 +290,9 @@ a.modal-x { text-decoration: none; }
 a.lnb-link { position: relative; color: #FFFFFF; font-weight: 600; text-decoration: none; }
 a.lnb-link.on { color: #3DBE29; background: #26272B; box-shadow: inset 3px 0 0 #3DBE29; }
 .modal-xl { width: 1100px; }
+
+/* 테스트 도구: 프로토타입 전용 강조 */
+.tool { border: 2px dashed #E03131; background: #FFF5F5; }
+.tool-banner { flex-basis: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 4px; border-radius: 6px; background: #E03131; color: #FFFFFF; font-size: 13px; line-height: 1.5; }
+.tool-banner b { flex: none; font-size: 16px; font-weight: 800; }
+.tool-title { color: #C92A2A; }
