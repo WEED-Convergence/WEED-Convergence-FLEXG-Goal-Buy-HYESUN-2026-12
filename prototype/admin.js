@@ -259,7 +259,7 @@
         : '<button type="button" class="btn" data-action="load-product">상품 불러오기 <span class="arrow">›</span></button>' +
           '<div class="help">기존 상품찾기 팝업에서 상품을 선택합니다.</div>');
 
-    return '<div class="policy-callout"><b>등록하기 전에 운영 정책을 꼭 확인해 주세요.</b> 주문이 1건이라도 들어오면 목표 수량과 진행 기간을 바꿀 수 없고, 미달이면 주문이 모두 취소·환불됩니다.' +
+    return '<div class="policy-callout"><b>등록하기 전에 운영 정책을 꼭 확인해 주세요.</b>' +
         '<button type="button" class="btn btn-policy" data-action="form-tab" data-tab="policy">운영 정책 보기 ›</button></div>' +
       '<ul class="notes"><li>목표 수량과 진행 기간을 정합니다. 참여 주문이 1건이라도 생기면 바꿀 수 없습니다.</li>' +
         '<li>상품 상세에 참여 수량, 목표 수량, 마감 일시, 미달 시 취소·전액 환불 안내가 고정으로 표시되며 숨길 수 없습니다.</li></ul>' +
