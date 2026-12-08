@@ -69,9 +69,9 @@
                   <td class="c"></td><td class="c">R</td><td class="c"></td><td class="c">C</td><td class="c"></td><td class="c"></td><td class="c">R</td></tr>
                 <tr><td class="key">표시</td><td>상품 상세에 참여 수량·목표 수량·마감 일시·환불 안내 표시</td><td>고객</td><td class="code">P-10</td>
                   <td class="c">R</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c">R</td><td class="c"></td></tr>
-                <tr><td class="key">삭제</td><td>공동구매 삭제 (참여 주문이 없을 때만, 진행 중 참여 주문이 있으면 불가)</td><td>판매자</td><td class="code">P-11</td>
+                <tr><td class="key">삭제</td><td>공동구매 삭제 (진행 중이고 참여 주문이 없을 때만)</td><td>판매자</td><td class="code">P-11</td>
                   <td class="c">R D</td><td class="c">R</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
-                <tr><td class="key">삭제</td><td>확정된 공동구매 숨김 (데이터는 남김)</td><td>판매자</td><td class="code">P-11</td>
+                <tr><td class="key">삭제</td><td>확정된 공동구매 숨김 (참여 주문 여부와 관계없이, 데이터는 남김)</td><td>판매자</td><td class="code">P-11</td>
                   <td class="c">R U</td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
               </tbody>
             </table>
@@ -94,7 +94,7 @@
       <div class="aside-block">
         <h1>핵심</h1>
         <ul class="aside-list">
-          <li><span class="aside-term">삭제(D)는 한 경우만</span>참여 주문이 없는 공동구매만 삭제합니다. 취소, 미달, 확정 후 삭제는 데이터를 지우지 않고 상태나 삭제 일시를 바꿔(U) 기록을 남깁니다.</li>
+          <li><span class="aside-term">삭제(D)는 한 경우만</span>진행 중이고 참여 주문이 없는 공동구매만 삭제합니다. 취소, 미달, 확정 후 삭제는 데이터를 지우지 않고 상태나 삭제 일시를 바꿔(U) 기록을 남깁니다.</li>
           <li><span class="aside-term">상태 확정은 한 번</span>공동구매 상태는 달성 또는 미달 취소로 한 번만 수정(U)하고, 그때마다 상태 이력을 생성(C)합니다.</li>
           <li><span class="aside-term">시스템 처리</span>확정, 자동 취소·환불, 알림톡은 판매자 조작 없이 시스템이 처리합니다. 판매자는 무통장입금·가상계좌 환불만 직접 처리합니다.</li>
         </ul>
