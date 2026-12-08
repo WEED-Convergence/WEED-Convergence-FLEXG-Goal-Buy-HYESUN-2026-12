@@ -58,7 +58,7 @@
               <div class="erd-card" style="left:0;top:0">
                 <div class="erd-card-head">판매자<span class="badge badge-muted">기존</span></div>
                 <ul>
-                  <li><span class="k">PK</span>seller_id<span class="ko">(판매자 ID)</span></li>
+                  <li>seller_id<span class="ko">(판매자 ID)</span></li>
                   <li>seller_name<span class="ko">(판매자명)</span></li>
                 </ul>
               </div>
@@ -66,8 +66,8 @@
               <div class="erd-card" style="left:380px;top:0">
                 <div class="erd-card-head">상품<span class="badge badge-muted">기존</span></div>
                 <ul>
-                  <li><span class="k">PK</span>product_id<span class="ko">(상품 ID)</span></li>
-                  <li><span class="k">FK</span>seller_id<span class="ko">(판매자)</span></li>
+                  <li>product_id<span class="ko">(상품 ID)</span></li>
+                  <li>seller_id<span class="ko">(판매자)</span></li>
                   <li>product_name<span class="ko">(상품명)</span></li>
                 </ul>
               </div>
@@ -75,7 +75,7 @@
               <div class="erd-card" style="left:760px;top:0">
                 <div class="erd-card-head">고객<span class="badge badge-muted">기존</span></div>
                 <ul>
-                  <li><span class="k">PK</span>customer_id<span class="ko">(고객 ID)</span></li>
+                  <li>customer_id<span class="ko">(고객 ID)</span></li>
                   <li>customer_name<span class="ko">(고객명)</span></li>
                   <li>phone<span class="ko">(휴대폰 번호)</span></li>
                 </ul>
@@ -84,8 +84,8 @@
               <div class="erd-card" style="left:0;top:260px">
                 <div class="erd-card-head">진행 상태 이력<span class="badge">신규</span></div>
                 <ul>
-                  <li><span class="k">PK</span>log_id<span class="ko">(기록 번호)</span></li>
-                  <li><span class="k">FK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매)</span></li>
+                  <li>log_id<span class="ko">(기록 번호)</span></li>
+                  <li>goal_group_buy_id<span class="ko">(목표 달성형 공동구매)</span></li>
                   <li>from_status<span class="ko">(변경 전 상태)</span></li>
                   <li>to_status<span class="ko">(변경 후 상태)</span></li>
                   <li>reason<span class="ko">(변경 사유)</span></li>
@@ -96,9 +96,9 @@
               <div class="erd-card is-main" style="left:380px;top:260px">
                 <div class="erd-card-head">목표 달성형 공동구매<span class="badge">신규</span></div>
                 <ul>
-                  <li><span class="k">PK</span>goal_group_buy_id<span class="ko">(번호)</span></li>
-                  <li><span class="k">FK</span>product_id<span class="ko">(상품)</span></li>
-                  <li><span class="k">FK</span>seller_id<span class="ko">(판매자)</span></li>
+                  <li>goal_group_buy_id<span class="ko">(번호)</span></li>
+                  <li>product_id<span class="ko">(상품)</span></li>
+                  <li>seller_id<span class="ko">(판매자)</span></li>
                   <li>target_qty<span class="ko">(목표 수량)</span></li>
                   <li>participated_qty<span class="ko">(참여 수량)</span></li>
                   <li>status<span class="ko">(상태)</span>, end_at<span class="ko">(마감 일시)</span></li>
@@ -109,8 +109,8 @@
               <div class="erd-card" style="left:0;top:520px">
                 <div class="erd-card-head">알림톡 발송<span class="badge">신규</span></div>
                 <ul>
-                  <li><span class="k">PK</span>notification_id<span class="ko">(발송 번호)</span></li>
-                  <li><span class="k">FK</span>order_id<span class="ko">(주문)</span></li>
+                  <li>notification_id<span class="ko">(발송 번호)</span></li>
+                  <li>order_id<span class="ko">(주문)</span></li>
                   <li>type<span class="ko">(알림 종류)</span></li>
                   <li>sent_at<span class="ko">(발송 일시)</span></li>
                   <li>result<span class="ko">(발송 결과)</span></li>
@@ -120,9 +120,9 @@
               <div class="erd-card is-main" style="left:380px;top:520px">
                 <div class="erd-card-head">주문<span class="badge badge-line">칸 추가</span></div>
                 <ul>
-                  <li><span class="k">PK</span>order_id<span class="ko">(주문번호)</span></li>
-                  <li><span class="k">FK</span>goal_group_buy_id<span class="ko">(참여한 건)</span><span class="add">추가</span></li>
-                  <li><span class="k">FK</span>customer_id<span class="ko">(고객)</span></li>
+                  <li>order_id<span class="ko">(주문번호)</span></li>
+                  <li>goal_group_buy_id<span class="ko">(참여한 건)</span><span class="add">추가</span></li>
+                  <li>customer_id<span class="ko">(고객)</span></li>
                   <li>quantity<span class="ko">(주문 수량)</span></li>
                   <li>payment_method<span class="ko">(결제 수단)</span></li>
                   <li>order_status<span class="ko">(주문 상태)</span></li>
@@ -133,8 +133,8 @@
               <div class="erd-card" style="left:760px;top:520px">
                 <div class="erd-card-head">환불<span class="badge badge-muted">기존</span></div>
                 <ul>
-                  <li><span class="k">PK</span>refund_id<span class="ko">(환불 번호)</span></li>
-                  <li><span class="k">FK</span>order_id<span class="ko">(주문)</span></li>
+                  <li>refund_id<span class="ko">(환불 번호)</span></li>
+                  <li>order_id<span class="ko">(주문)</span></li>
                   <li>amount<span class="ko">(환불 금액)</span></li>
                   <li>process_type<span class="ko">(환불 방법)</span></li>
                   <li>refunded_at<span class="ko">(환불 일시)</span></li>
@@ -165,8 +165,6 @@
         <ul class="aside-list">
           <li><span class="aside-term">1 : N</span>하나에 여러 개가 이어집니다. 예: 목표 달성형 공동구매 1건에 주문 여러 건</li>
           <li><span class="aside-term">1 : 0..1</span>없거나 하나. 예: 주문 1건에 환불은 없거나 1건</li>
-          <li><span class="aside-term">PK</span>줄마다 붙는 고유 번호</li>
-          <li><span class="aside-term">FK</span>다른 표의 번호를 적어 두어 표끼리 잇는 칸</li>
         </ul>
         <p class="aside-note">칸 이름은 초안이며, 실제 DB 구조와 저장 형식은 개발할 때 기존 FLEXG 규칙에 맞춰 정합니다.</p>
       </div>
