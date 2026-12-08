@@ -426,7 +426,7 @@
       '</div></div>' +
 
       '<div class="sec"><div class="sec-title">기본 정보</div><table class="info">' +
-        '<tr><th>상품</th><td colspan="3">' + esc(p.product_name) + ' (' + GB.won(p.price) + ')</td></tr>' +
+        '<tr><th>상품</th><td colspan="3">' + esc(p.product_name) + ' (' + GB.won(p.price) + ')<span class="code-btn">P' + p.product_id + '</span></td></tr>' +
         '<tr><th>시작 일시</th><td>' + fmt(g.start_at) + '</td><th>마감 일시</th><td>' + fmt(g.end_at) + '</td></tr>' +
         '<tr><th>등록 일시</th><td>' + fmt(g.created_at) + '</td><th>확정 일시</th><td>' + fmt(g.decided_at) + '</td></tr>' +
       '</table></div>' +

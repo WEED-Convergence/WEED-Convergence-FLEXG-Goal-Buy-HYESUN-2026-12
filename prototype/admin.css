@@ -294,3 +294,4 @@ a.lnb-link.on { color: #3DBE29; background: #26272B; box-shadow: inset 3px 0 0 #
 .tool-banner b { flex: none; font-size: 16px; font-weight: 800; }
 .tool-title { color: #C92A2A; }
 .code-btn { display: inline-flex; align-self: flex-start; align-items: center; height: 22px; padding: 0 8px; margin-top: 4px; border: 1px solid #222222; border-radius: 4px; background: #FFFFFF; color: #222222; font-size: 12px; cursor: default; }
+.info .code-btn { margin: 0 0 0 8px; vertical-align: middle; }
