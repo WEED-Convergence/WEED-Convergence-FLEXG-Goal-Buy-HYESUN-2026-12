@@ -89,23 +89,15 @@ body {
   color: #6B7280;
 }
 
-/* 현재 섹션 강조: 이동한 섹션, 처음 열었을 때는 1번 */
-.index-list a[aria-current="page"],
-.layout:has(#overview:target) a[href="#overview"],
-.layout:has(#terms:target) a[href="#terms"],
-.layout:has(#policy:target) a[href="#policy"],
-.layout:not(:has(.section:target)) a[href="#overview"] {
+/* 현재 페이지 강조 */
+.index-list a[aria-current="page"] {
   color: #4F46E5;
   font-weight: 600;
   background: #FFFFFF;
   box-shadow: inset 0 0 0 1px #E5E7EB;
 }
 
-.index-list a[aria-current="page"] .index-no,
-.layout:has(#overview:target) a[href="#overview"] .index-no,
-.layout:has(#terms:target) a[href="#terms"] .index-no,
-.layout:has(#policy:target) a[href="#policy"] .index-no,
-.layout:not(:has(.section:target)) a[href="#overview"] .index-no {
+.index-list a[aria-current="page"] .index-no {
   border-color: #4F46E5;
   background: #4F46E5;
   color: #FFFFFF;
@@ -256,7 +248,7 @@ td.code {
 }
 
 /* ERD */
-.col-col { width: 240px; }
+.col-col { width: 300px; }
 .col-type { width: 160px; }
 .col-ref { width: 120px; }
 
@@ -307,11 +299,11 @@ td.code {
 .erd-canvas {
   position: relative;
   width: 1040px;
-  height: 600px;
+  height: 726px;
   margin: 0 auto;
   transform: scale(0.92);
   transform-origin: top center;
-  margin-bottom: -48px;
+  margin-bottom: -58px;
 }
 
 .erd-lines {
@@ -333,8 +325,8 @@ td.code {
 
 .erd-card {
   position: absolute;
-  width: 240px;
-  height: 160px;
+  width: 280px;
+  height: 206px;
   border: 1px solid #E5E7EB;
   border-radius: 8px;
   background: #FFFFFF;
@@ -386,6 +378,15 @@ td.code {
 
 .table-title:first-of-type {
   margin-top: 0;
+}
+
+.ko {
+  color: #6B7280;
+  margin-left: 4px;
+}
+
+td.key .ko {
+  font-weight: 400;
 }
 
 .table-name {
