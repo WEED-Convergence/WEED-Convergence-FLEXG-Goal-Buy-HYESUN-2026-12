@@ -183,7 +183,7 @@
                 <tr><td class="key">paid_at<span class="ko">(결제 일시)</span></td><td class="code">DATETIME</td><td>결제 완료 일시. 마감 시각 이후 결제 불가</td><td class="code">P-04</td></tr>
                 <tr><td class="key">confirmed_at<span class="ko">(확정 일시)</span></td><td class="code">DATETIME</td><td>주문 확정 일시</td><td class="code">P-06</td></tr>
                 <tr><td class="key">canceled_at<span class="ko">(취소 일시)</span></td><td class="code">DATETIME</td><td>취소 일시</td><td class="code">P-05, P-08</td></tr>
-                <tr><td class="key">cancel_type<span class="ko">(취소 유형)</span> <span class="badge">신규</span></td><td class="code">ENUM</td><td>고객 취소 / 미달 자동 취소</td><td class="code">P-05, P-08</td></tr>
+                <tr><td class="key">cancel_type<span class="ko">(취소 유형)</span> <span class="badge">신규</span></td><td class="code">ENUM</td><td>고객 취소 / 미달 자동 취소 / 판매자 취소 (달성 후 마감 때 입금 대기 주문)</td><td class="code">P-05, P-08, P-12</td></tr>
               </tbody>
             </table>
           </div>

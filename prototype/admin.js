@@ -190,7 +190,10 @@
           '<a class="code-box" href="#/detail/' + g.group_buy_id + '">' + gbCode(g) + ' ›</a></div></div></td>' +
         '<td><div class="qty">' + g.participated_qty + ' / ' + g.target_qty + '개</div>' + bar(g) + '<div class="muted">' + rateOf(g) + '%</div></td>' +
         '<td><div class="stack">' + stBadge(g.status) + (g.deleted_at ? '<span class="st gray">숨김</span>' : '<span class="muted">보임</span>') + '</div></td>' +
-        '<td>' + orders.length + '건<br><span class="muted">' + waitCnt + '건</span><br>' +
+        '<td>' + orders.length + '건<br>' +
+          (waitCnt && g.status === S.OK && Date.now() >= g.end_at
+            ? '<a class="refund-alert" href="#/detail/' + g.group_buy_id + '" title="판매자 처리 필요 (P-12)">' + waitCnt + '건</a>'
+            : '<span class="muted">' + waitCnt + '건</span>') + '<br>' +
           (refundCnt ? '<a class="refund-alert" href="#/detail/' + g.group_buy_id + '">' + refundCnt + '건</a>' : '<span class="muted">0건</span>') + '</td>' +
         '<td>' + fmt(g.start_at) + '<br>' + fmt(g.end_at) + '<br>' + countdown(g) + '</td>' +
         '<td>' + fmt(g.created_at) + '<br><span class="muted">' + fmt(g.decided_at) + '</span></td>' +
@@ -278,6 +281,7 @@
     var orders = GB.ordersOf(id).slice().sort(function (a, b) { return b.ordered_at - a.ordered_at; });
     var logs = db.statusLogs.filter(function (l) { return l.group_buy_id === id; });
     var refundCnt = pendingRefunds(db, orders);
+    var sellerCnt = orders.filter(function (o) { return o.order_status === OS.WAIT && Date.now() >= g.end_at && g.status === S.OK; }).length;
     var ended = Date.now() >= g.end_at;
     var waitQty = orders.filter(function (o) { return o.order_status === OS.WAIT; }).reduce(function (s, o) { return s + o.quantity; }, 0);
     var canEdit = g.status === S.ING && !orders.length;
@@ -286,20 +290,23 @@
     var orderRows = orders.map(function (o) {
       var c = GB.customer(o.customer_id);
       var canDeposit = o.order_status === OS.WAIT && !ended && g.status !== S.FAIL;
-      var canCancel = o.order_status !== OS.CANCEL && g.status !== S.FAIL;
+      var needsSeller = o.order_status === OS.WAIT && ended && g.status === S.OK; // P-12
+      var canCancel = o.order_status !== OS.CANCEL && g.status !== S.FAIL && !needsSeller;
       var r = refundOf(db, o.order_id);
       var refundPending = r && r.status === '처리 대기';
       var refundHtml = !r ? ''
         : refundPending ? '<span class="refund-alert">환불 대기 (판매자 처리)</span>'
         : '<span class="muted">' + (r.process_type === '자동 환불' ? '자동 환불 완료' : '환불 완료') + '</span>';
-      return '<tr' + (refundPending ? ' class="row-alert"' : '') + '><td>' + o.order_id + '</td><td>' + payPill(o.payment_method) + '</td>' +
+      if (needsSeller) refundHtml = '<span class="refund-alert">판매자 처리 필요</span>';
+      return '<tr' + (refundPending || needsSeller ? ' class="row-alert"' : '') + '><td>' + o.order_id + '</td><td>' + payPill(o.payment_method) + '</td>' +
         '<td><span class="strong">' + esc(c.customer_name) + '</span><br><span class="muted">' + esc(c.phone) + '</span></td>' +
         '<td>' + o.quantity + '개<br>' + GB.won(o.amount) + '</td>' +
         '<td><div class="stack">' + orderBadge(o.order_status) + (o.cancel_type ? '<span class="muted">' + esc(o.cancel_type) + '</span>' : '') + refundHtml + '</div></td>' +
         '<td>' + fmt(o.ordered_at) + '<br><span class="muted">' + fmt(o.paid_at) + '</span></td>' +
         '<td>' + fmt(o.confirmed_at) + '<br><span class="muted">' + fmt(o.canceled_at) + '</span></td>' +
         '<td><div class="stack">' +
-          (o.order_status === OS.WAIT ? '<button type="button" class="btn btn-sm" data-action="deposit" data-id="' + o.order_id + '"' + (canDeposit ? '' : ' disabled title="마감 시각 이후에는 결제할 수 없습니다. (P-04)"') + '>입금 확인</button>' : '') +
+          (needsSeller ? '<button type="button" class="btn btn-sm btn-red" data-action="seller-cancel" data-id="' + o.order_id + '">판매자 취소</button>' : '') +
+          (o.order_status === OS.WAIT && !needsSeller ? '<button type="button" class="btn btn-sm" data-action="deposit" data-id="' + o.order_id + '"' + (canDeposit ? '' : ' disabled title="마감 시각 이후에는 결제할 수 없습니다. (P-04)"') + '>입금 확인</button>' : '') +
           (canCancel ? '<button type="button" class="btn btn-sm btn-red" data-action="cancel" data-id="' + o.order_id + '">고객 취소</button>' : '') +
           (refundPending ? '<button type="button" class="btn btn-sm btn-green" data-action="refund" data-id="' + r.refund_id + '" data-order="' + o.order_id + '">이 주문 환불 완료</button>' : '') +
           (!canCancel && !refundPending && o.order_status !== OS.WAIT ? '-' : '') +
@@ -346,6 +353,7 @@
       '</table></div>' +
 
       '<div class="sec"><div class="sec-title">참여 주문 리스트 <small>전체 ' + orders.length + '건</small></div>' +
+        (sellerCnt ? '<div class="notice">달성 후 마감까지 입금하지 않은 무통장입금·가상계좌 주문이 ' + sellerCnt + '건 있습니다. 마감 이후에는 결제할 수 없으니 고객과 확인한 뒤 [판매자 취소]로 처리해 주세요. (P-04, P-12)</div>' : '') +
         (refundCnt ? '<div class="notice">판매자가 직접 환불해야 하는 무통장입금·가상계좌 주문이 ' + refundCnt + '건 있습니다. 고객 계좌로 환불한 뒤 해당 주문의 [이 주문 환불 완료]를 눌러 주세요. 다른 주문에는 영향이 없습니다. (P-08)</div>' : '') +
         '<table class="list"><thead><tr><th>주문번호</th><th>결제수단</th><th>고객<br>휴대폰</th><th>주문 수량<br>결제 금액</th><th>주문 상태<br>취소 유형</th><th>주문일<br>결제일</th><th>확정일<br>취소일</th><th>관리</th></tr></thead>' +
         '<tbody>' + (orderRows || '<tr><td colspan="8" class="empty">참여 주문이 없습니다. 위의 테스트 도구로 주문을 만들어 보세요.</td></tr>') + '</tbody></table></div>' +
@@ -441,6 +449,9 @@
       } else if (action === 'deposit') {
         var before = GB.groupBuy(GB.order(id).group_buy_id).status;
         setFlash(resultMessage(GB.confirmDeposit(id), before)); render();
+      } else if (action === 'seller-cancel') {
+        if (!confirm('마감까지 입금되지 않은 주문 ' + id + '을 판매자 취소합니다. 결제 전이라 환불할 금액은 없습니다.\n계속할까요?')) return;
+        GB.sellerCancel(id); setFlash('주문 ' + id + '을 판매자 취소로 처리했습니다. (P-12)'); render();
       } else if (action === 'cancel') {
         if (!confirm('고객 요청으로 이 주문을 취소합니다. 결제된 주문이면 환불이 생성됩니다.\n계속할까요?')) return;
         var oc = GB.customerCancel(id);

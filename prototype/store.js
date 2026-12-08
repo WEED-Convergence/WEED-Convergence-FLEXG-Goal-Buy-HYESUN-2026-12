@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'goalbuy-prototype-v3';
+  var KEY = 'goalbuy-prototype-v4';
   var SHOP_NAME = '테스트쇼핑몰';
   var MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
@@ -329,6 +329,13 @@
       _processDeadlines(now);
     });
 
+    // 7. 달성 후 마감, 입금 대기 가상계좌 1건 → 판매자가 직접 취소 (P-12)
+    var h = _createGroupBuy({ product_id: 103, target_qty: 10, start_at: at(-4 * DAY), end_at: at(-2 * HOUR) }, at(-4 * DAY - HOUR));
+    order(h, 3, 6, '신용카드', at(-3 * DAY));
+    order(h, 5, 4, '간편결제', at(-2 * DAY)); // 달성
+    order(h, 7, 2, '가상계좌', at(-5 * HOUR)); // 마감까지 입금 안 함
+    _processDeadlines(now);
+
     // 5. 진행 중, 참여 주문 없음 → 수정·삭제 가능
     _createGroupBuy({ product_id: 105, target_qty: 40, start_at: at(-10 * MIN), end_at: at(3 * DAY) }, at(-15 * MIN));
 
@@ -406,6 +413,20 @@
     },
 
     customerCancel: function (orderId) { return mutate(function () { return _customerCancel(orderId, Date.now()); }); },
+
+    // P-12: 달성 후 마감 때 입금 대기 중인 주문은 판매자가 직접 취소합니다.
+    sellerCancel: function (orderId) {
+      return mutate(function () {
+        var o = findOrder(orderId);
+        if (!o || o.order_status !== OS.WAIT) fail('입금 대기 주문이 아닙니다.');
+        var g = findGroupBuy(o.group_buy_id);
+        if (g.status !== STATUS.OK || Date.now() < g.end_at) fail('달성 후 마감된 목표 달성형 공동구매의 입금 대기 주문만 판매자가 취소합니다. (P-12)');
+        o.order_status = OS.CANCEL;
+        o.canceled_at = Date.now();
+        o.cancel_type = '판매자 취소';
+        return o;
+      });
+    },
 
     // P-08: 무통장입금·가상계좌 환불은 판매자가 직접 처리
     completeRefund: function (refundId) {
