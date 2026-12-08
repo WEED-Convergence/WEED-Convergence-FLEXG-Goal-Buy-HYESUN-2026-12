@@ -185,8 +185,6 @@ a.lnb-sub.on { color: #3DBE29; font-weight: 600; background: #26272B; box-shadow
 .bar.fail span { background: #F08A84; }
 .qty { font-size: 14px; font-weight: 600; color: #222222; }
 
-.countdown { font-variant-numeric: tabular-nums; }
-.countdown.soon { color: #E5332A; font-weight: 600; }
 
 /* 알림 메시지 */
 .flash { padding: 12px 16px; border: 1px solid #9FD8AF; background: #F0FAF3; color: #14632B; border-radius: 4px; margin-bottom: 20px; white-space: pre-line; }
@@ -206,7 +204,7 @@ a.lnb-sub.on { color: #3DBE29; font-weight: 600; background: #26272B; box-shadow
 .info th { width: 160px; background: #F7F7F7; font-weight: 400; text-align: left; padding: 14px 16px; border-bottom: 1px solid #E6E6E6; }
 .info td { padding: 14px 16px; border-bottom: 1px solid #E6E6E6; }
 
-.stats { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid #DDDDDD; border-radius: 8px; overflow: hidden; }
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #DDDDDD; border-radius: 8px; overflow: hidden; }
 .stat { padding: 20px 24px; border-right: 1px solid #E8E8E8; }
 .stat:last-child { border-right: 0; }
 .stat .label { font-size: 12px; color: #777777; }
@@ -296,3 +294,4 @@ a.lnb-link.on { color: #3DBE29; background: #26272B; box-shadow: inset 3px 0 0 #
 .tool-banner { flex-basis: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px; margin-bottom: 4px; border-radius: 6px; background: #E03131; color: #FFFFFF; font-size: 13px; line-height: 1.5; }
 .tool-banner b { flex: none; font-size: 16px; font-weight: 800; }
 .tool-title { color: #C92A2A; }
+.code-btn { display: inline-flex; align-self: flex-start; align-items: center; height: 22px; padding: 0 8px; margin-top: 4px; border: 1px solid #222222; border-radius: 4px; background: #FFFFFF; color: #222222; font-size: 12px; cursor: default; }

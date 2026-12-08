@@ -38,19 +38,6 @@
     if (to && (!ms || ms > new Date(to + 'T23:59:59').getTime())) return false;
     return true;
   }
-  function remain(end) {
-    var ms = end - Date.now();
-    if (ms <= 0) return '마감';
-    var s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
-    if (d > 0) return d + '일 ' + h + '시간 ' + m + '분 남음';
-    if (h > 0) return h + '시간 ' + m + '분 ' + sec + '초 남음';
-    return m + '분 ' + sec + '초 남음';
-  }
-  function countdown(g) {
-    if (g.status !== S.ING) return '<span class="muted">마감</span>';
-    var soon = g.end_at - Date.now() < 3600 * 1000;
-    return '<span class="countdown' + (soon ? ' soon' : '') + '" data-end="' + g.end_at + '">' + remain(g.end_at) + '</span>';
-  }
   function stBadge(st) {
     var cls = st === S.ING ? 'ing' : st === S.OK ? 'ok' : 'fail';
     return '<span class="st ' + cls + '">' + esc(st) + '</span>';
@@ -192,12 +179,12 @@
         '<td><label class="check" style="margin:0"><input type="checkbox" name="sel" value="' + g.group_buy_id + '"> ' + g.group_buy_id + '</label></td>' +
         '<td class="left"><div class="prow">' + thumb(p) + '<div class="pinfo"><span class="tag">[목표 달성형]</span>' +
           '<a class="strong" href="#/detail/' + g.group_buy_id + '">' + esc(p.product_name) + '</a>' +
-          '<span class="muted">P' + p.product_id + '</span></div></div></td>' +
+          '<span class="code-btn">P' + p.product_id + '</span></div></div></td>' +
         '<td><div class="qty">' + g.participated_qty + ' / ' + g.target_qty + '개</div>' + bar(g) + '<div class="muted">' + rateOf(g) + '%</div></td>' +
         '<td>' + stBadge(g.status) + '</td>' +
         '<td>' + orders.length + '건<br><span class="muted">' + waitCnt + '건</span><br>' +
           (refundCnt ? '<a class="refund-alert" href="#/detail/' + g.group_buy_id + '">' + refundCnt + '건</a>' : '<span class="muted">0건</span>') + '</td>' +
-        '<td>' + fmt(g.start_at) + '<br>' + fmt(g.end_at) + '<br>' + countdown(g) + '</td>' +
+        '<td>' + fmt(g.start_at) + '<br>' + fmt(g.end_at) + '</td>' +
         '<td>' + fmt(g.created_at) + '<br><span class="muted">' + fmt(g.decided_at) + '</span></td>' +
         '<td><div class="stack">' +
           '<a class="btn btn-sm" href="#/detail/' + g.group_buy_id + '">상세</a>' +
@@ -221,7 +208,7 @@
           '<select class="select w-120" data-action="sort">' + opt('recent', '최근 등록순', state.sort) + opt('deadline', '마감 임박순', state.sort) + opt('rate', '달성률 높은순', state.sort) + '</select>' +
           '<select class="select w-120" data-action="page-size">' + [10, 20, 50, 100].map(function (n) { return opt(n, n + '개씩 보기', state.pageSize); }).join('') + '</select></div></div>' +
       '<table class="list"><colgroup><col style="width:76px"><col style="width:300px"><col style="width:150px"><col style="width:90px"><col style="width:80px"><col style="width:150px"><col style="width:120px"><col style="width:76px"></colgroup>' +
-        '<thead><tr><th><label class="check" style="margin:0"><input type="checkbox" data-action="check-all"> 번호</label></th><th>상품정보<br>상품코드</th><th>참여 수량 / 목표 수량<br>달성률</th><th>진행 상태</th><th>참여 주문<br>입금 대기<br>환불·취소 대기</th><th>시작일<br>마감일<br>남은 시간</th><th>등록일<br>확정일</th><th>관리</th></tr></thead>' +
+        '<thead><tr><th><label class="check" style="margin:0"><input type="checkbox" data-action="check-all"> 번호</label></th><th>상품정보<br>상품코드</th><th>참여 수량 / 목표 수량<br>달성률</th><th>진행 상태</th><th>참여 주문<br>입금 대기<br>환불·취소 대기</th><th>시작일<br>마감일</th><th>등록일<br>확정일</th><th>관리</th></tr></thead>' +
         '<tbody>' + (body || '<tr><td colspan="8" class="empty">검색 결과가 없습니다.</td></tr>') + '</tbody></table>' +
       pager(state.page, pages);
   }
@@ -436,7 +423,6 @@
         '<div class="stat"><div class="label">참여 수량</div><div class="value">' + g.participated_qty + '개</div><div class="sub">결제 완료 기준' + (waitQty ? ' · 입금 대기 ' + waitQty + '개 제외' : '') + '</div></div>' +
         '<div class="stat"><div class="label">달성률</div><div class="value">' + rateOf(g) + '%</div>' + bar(g).replace('margin: 4px auto', '') + '</div>' +
         '<div class="stat"><div class="label">진행 상태</div><div class="value" style="font-size:16px;margin-top:8px">' + stBadge(g.status) + (g.deleted_at ? ' <span class="st gray">숨김</span>' : '') + '</div></div>' +
-        '<div class="stat"><div class="label">마감까지</div><div class="value" style="font-size:16px;margin-top:8px">' + countdown(g) + '</div><div class="sub">마감 ' + fmt(g.end_at) + '</div></div>' +
       '</div></div>' +
 
       '<div class="sec"><div class="sec-title">기본 정보</div><table class="info">' +
@@ -702,20 +688,14 @@
     if (r.name === 'new' || r.name === 'edit') updateNav(r); else render();
   });
 
-  // 1초마다 마감 시각을 확인합니다.
+  // 1초마다 마감 시각을 확인합니다. (화면에 남은 시간은 보여 주지 않습니다)
   setInterval(function () {
     var changed = GB.processDeadlines();
     var r = route();
     if (changed && r.name !== 'new' && r.name !== 'edit') {
       setFlash('마감 시각이 지난 목표 달성형 공동구매가 미달 취소로 확정되어 자동 취소·환불을 처리했습니다.');
       render();
-      return;
     }
-    Array.prototype.forEach.call(document.querySelectorAll('[data-end]'), function (el) {
-      var end = Number(el.getAttribute('data-end'));
-      el.textContent = remain(end);
-      el.classList.toggle('soon', end - Date.now() < 3600 * 1000);
-    });
   }, 1000);
 
   if (!location.hash) location.replace('#/list');
