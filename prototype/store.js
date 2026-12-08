@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'goalbuy-prototype-v4';
+  var KEY = 'goalbuy-prototype-v5';
   var SHOP_NAME = '테스트쇼핑몰';
   var MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
@@ -122,13 +122,15 @@
         '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 결제 금액: ' + num(o.amount) + '원\n■ 주문번호: ' + o.order_id +
         '\n\n상품은 준비되는 대로 발송됩니다.';
     }
+    var manual = refund && refund.process_type === '판매자 직접 처리';
     var body = head + '목표 달성형 공동구매 취소·환불 안내\n\n' + c.customer_name +
-      '님, 참여하신 목표 달성형 공동구매가 마감 시각(' + endText + ')까지 목표 수량에 도달하지 못해 주문이 자동 취소되었습니다.\n\n' +
+      '님, 참여하신 목표 달성형 공동구매가 마감 시각(' + endText + ')까지 목표 수량에 도달하지 못해 ' +
+      (manual ? '주문을 취소하고 전액 환불해 드립니다.' : '주문이 자동 취소되었습니다.') + '\n\n' +
       '■ 상품: ' + p.product_name + '\n■ 주문 수량: ' + o.quantity + '개\n■ 주문번호: ' + o.order_id;
     if (!refund) return body + '\n\n입금 전 주문이라 환불할 금액이 없습니다. 입금하지 않으셔도 됩니다.';
     body += '\n■ 환불 금액: ' + num(refund.amount) + '원 (전액)\n\n';
-    return body + (refund.process_type === '판매자 직접 처리'
-      ? '무통장입금·가상계좌로 결제하신 주문은 판매자가 직접 환불을 처리합니다.'
+    return body + (manual
+      ? '무통장입금·가상계좌로 결제하신 주문은 판매자가 환불을 처리하며, 환불과 함께 주문이 취소됩니다.'
       : '결제하신 수단으로 전액 환불됩니다.');
   }
 
@@ -157,37 +159,57 @@
     });
   }
 
-  // P-08: 환불 생성. 무통장입금·가상계좌는 판매자가 직접 처리
-  function createRefund(o, at) {
-    var manual = MANUAL.indexOf(o.payment_method) >= 0;
+  function isManual(o) { return MANUAL.indexOf(o.payment_method) >= 0; }
+  function pendingRefundOf(o) {
+    return db.refunds.filter(function (r) { return r.order_id === o.order_id && r.status === '처리 대기'; })[0];
+  }
+  function cancelOrder(o, at, type) {
+    o.order_status = OS.CANCEL;
+    o.canceled_at = at;
+    o.cancel_type = type;
+  }
+
+  // P-08, P-12: 결제한 주문의 취소·환불.
+  // 카드·간편결제는 바로 취소하고 자동 환불합니다.
+  // 입금을 마친 무통장입금·가상계좌는 자동으로 취소하지 않고, 판매자가 환불하면서 취소합니다.
+  function refundAndCancel(o, at, type) {
+    var manual = isManual(o);
     var r = {
       refund_id: nextId('refund'), order_id: o.order_id, amount: o.amount,
       process_type: manual ? '판매자 직접 처리' : '자동 환불',
       status: manual ? '처리 대기' : '환불 완료',
-      requested_at: at, refunded_at: manual ? null : at
+      cancel_type: type, requested_at: at, refunded_at: manual ? null : at
     };
     db.refunds.push(r);
+    if (!manual) cancelOrder(o, at, type);
     return r;
   }
 
-  // P-05, P-08, P-09: 마감 시각까지 미달 → 미달 취소, 전체 자동 취소·환불, 알림톡
+  // P-05, P-08, P-09: 마감 시각까지 미달 → 미달 취소, 참여 주문 취소·환불, 알림톡
   function closeAsFailed(g, at) {
     changeStatus(g, STATUS.FAIL, '마감 시각 미달', at);
     ordersOf(g.group_buy_id).forEach(function (o) {
-      if (o.order_status === OS.CANCEL) return;
-      var wasPaid = isCounted(o);
-      o.order_status = OS.CANCEL;
-      o.canceled_at = at;
-      o.cancel_type = '미달 자동 취소';
-      var refund = wasPaid ? createRefund(o, at) : null;
+      if (o.order_status === OS.CANCEL || pendingRefundOf(o)) return;
+      var refund = null;
+      if (o.order_status === OS.WAIT) cancelOrder(o, at, '미달 자동 취소'); // P-12: 입금 대기는 바로 자동 취소
+      else refund = refundAndCancel(o, at, '미달 자동 취소');
       notify(o, NOTI.CANCEL, at, refund);
     });
     // 참여 수량은 마감 시점 값으로 남겨 둡니다.
   }
 
+  // P-12: 달성한 경우에도 마감 때 입금 대기 중인 주문은 자동 취소합니다.
+  function cancelWaitingAtDeadline(g) {
+    var changed = false;
+    ordersOf(g.group_buy_id).forEach(function (o) {
+      if (o.order_status === OS.WAIT) { cancelOrder(o, g.end_at, '마감 자동 취소'); changed = true; }
+    });
+    return changed;
+  }
+
   function pay(o, at) {
     var g = findGroupBuy(o.group_buy_id);
-    if (at >= g.end_at) fail('마감 시각 이후에는 결제할 수 없습니다. (P-04)');
+    if (at >= g.end_at) fail('마감 시각 이후에는 결제할 수 없습니다.');
     if (g.status === STATUS.FAIL) fail('미달 취소된 목표 달성형 공동구매입니다.');
     o.order_status = OS.PAID;
     o.paid_at = at;
@@ -203,8 +225,8 @@
     var errors = [];
     if (!findProduct(Number(d.product_id))) errors.push('상품을 선택하세요.');
     var t = Number(d.target_qty);
-    if (d.target_qty === '' || d.target_qty === null || d.target_qty === undefined) errors.push('목표 수량을 입력하세요. (P-01)');
-    else if (!Number.isInteger(t) || t < 1) errors.push('목표 수량은 1 이상의 정수로 입력하세요. (P-01)');
+    if (d.target_qty === '' || d.target_qty === null || d.target_qty === undefined) errors.push('목표 수량을 입력하세요.');
+    else if (!Number.isInteger(t) || t < 1) errors.push('목표 수량은 1 이상의 정수로 입력하세요.');
     if (!d.start_at || !d.end_at) errors.push('진행 기간을 입력하세요.');
     else if (d.end_at <= d.start_at) errors.push('마감 일시는 시작 일시보다 뒤여야 합니다.');
     else if (isNew && d.end_at <= now) errors.push('마감 일시는 현재 시각보다 뒤여야 합니다.');
@@ -226,7 +248,7 @@
     if (!g || g.deleted_at) fail('목표 달성형 공동구매를 찾을 수 없습니다.');
     if (g.status === STATUS.FAIL) fail('미달 취소된 목표 달성형 공동구매에는 참여할 수 없습니다.');
     if (at < g.start_at) fail('아직 시작하지 않은 목표 달성형 공동구매입니다.');
-    if (at >= g.end_at) fail('마감 시각 이후에는 결제할 수 없습니다. (P-04)');
+    if (at >= g.end_at) fail('마감 시각 이후에는 결제할 수 없습니다.');
     var q = Number(d.quantity);
     if (!Number.isInteger(q) || q < 1) fail('수량은 1 이상의 정수로 입력하세요.');
     if (PAY.indexOf(d.payment_method) < 0) fail('결제 수단을 선택하세요.');
@@ -247,13 +269,11 @@
     var o = findOrder(orderId);
     if (!o) fail('주문을 찾을 수 없습니다.');
     if (o.order_status === OS.CANCEL) fail('이미 취소된 주문입니다.');
+    if (pendingRefundOf(o)) fail('판매자의 환불·취소를 기다리는 주문입니다.');
     var g = findGroupBuy(o.group_buy_id);
-    var wasPaid = isCounted(o);
-    o.order_status = OS.CANCEL;
-    o.canceled_at = at;
-    o.cancel_type = '고객 취소';
-    if (wasPaid) createRefund(o, at);
-    // P-03: 참여 수량 차감. P-05: 달성 후 취소해도 달성 상태는 유지
+    if (o.order_status === OS.WAIT) cancelOrder(o, at, '고객 취소');
+    else refundAndCancel(o, at, '고객 취소');
+    // P-03: 취소되면 참여 수량 차감. P-05: 달성 후 취소해도 달성 상태는 유지
     if (g.status !== STATUS.FAIL) recalc(g);
     return o;
   }
@@ -261,10 +281,9 @@
   function _processDeadlines(now) {
     var changed = false;
     db.groupBuys.forEach(function (g) {
-      if (g.status === STATUS.ING && now >= g.end_at) {
-        closeAsFailed(g, g.end_at);
-        changed = true;
-      }
+      if (now < g.end_at) return;
+      if (g.status === STATUS.ING) { closeAsFailed(g, g.end_at); changed = true; }
+      else if (g.status === STATUS.OK && cancelWaitingAtDeadline(g)) changed = true;
     });
     return changed;
   }
@@ -329,7 +348,7 @@
       _processDeadlines(now);
     });
 
-    // 7. 달성 후 마감, 입금 대기 가상계좌 1건 → 판매자가 직접 취소 (P-12)
+    // 7. 달성 후 마감, 입금 대기 가상계좌 1건 → 판매자가 직접 취소
     var h = _createGroupBuy({ product_id: 103, target_qty: 10, start_at: at(-4 * DAY), end_at: at(-2 * HOUR) }, at(-4 * DAY - HOUR));
     order(h, 3, 6, '신용카드', at(-3 * DAY));
     order(h, 5, 4, '간편결제', at(-2 * DAY)); // 달성
@@ -370,8 +389,8 @@
       return mutate(function () {
         var g = findGroupBuy(id);
         if (!g) fail('목표 달성형 공동구매를 찾을 수 없습니다.');
-        if (ordersOf(id).length) fail('참여 주문이 있어 목표 수량과 진행 기간을 변경할 수 없습니다. (P-02)');
-        if (g.status !== STATUS.ING) fail('확정된 목표 달성형 공동구매는 변경할 수 없습니다. (P-05)');
+        if (ordersOf(id).length) fail('참여 주문이 있어 목표 수량과 진행 기간을 변경할 수 없습니다.');
+        if (g.status !== STATUS.ING) fail('확정된 목표 달성형 공동구매는 변경할 수 없습니다.');
         validate(d, true, Date.now());
         g.product_id = Number(d.product_id);
         g.target_qty = Number(d.target_qty);
@@ -387,7 +406,7 @@
         var g = findGroupBuy(id);
         if (!g) fail('목표 달성형 공동구매를 찾을 수 없습니다.');
         if (g.status === STATUS.ING) {
-          if (ordersOf(id).length) fail('진행 중에 참여 주문이 있어 삭제할 수 없습니다. (P-11)');
+          if (ordersOf(id).length) fail('진행 중에 참여 주문이 있어 삭제할 수 없습니다.');
           db.groupBuys = db.groupBuys.filter(function (x) { return x !== g; });
           return 'deleted';
         }
@@ -414,27 +433,18 @@
 
     customerCancel: function (orderId) { return mutate(function () { return _customerCancel(orderId, Date.now()); }); },
 
-    // P-12: 달성 후 마감 때 입금 대기 중인 주문은 판매자가 직접 취소합니다.
-    sellerCancel: function (orderId) {
-      return mutate(function () {
-        var o = findOrder(orderId);
-        if (!o || o.order_status !== OS.WAIT) fail('입금 대기 주문이 아닙니다.');
-        var g = findGroupBuy(o.group_buy_id);
-        if (g.status !== STATUS.OK || Date.now() < g.end_at) fail('달성 후 마감된 목표 달성형 공동구매의 입금 대기 주문만 판매자가 취소합니다. (P-12)');
-        o.order_status = OS.CANCEL;
-        o.canceled_at = Date.now();
-        o.cancel_type = '판매자 취소';
-        return o;
-      });
-    },
-
-    // P-08: 무통장입금·가상계좌 환불은 판매자가 직접 처리
+    // P-08, P-12: 판매자가 무통장입금·가상계좌 주문을 환불하면서 취소합니다.
     completeRefund: function (refundId) {
       return mutate(function () {
         var r = db.refunds.filter(function (x) { return x.refund_id === refundId; })[0];
-        if (!r || r.status !== '처리 대기') fail('처리 대기 중인 환불이 아닙니다.');
+        if (!r || r.status !== '처리 대기') fail('환불·취소 대기 중인 주문이 아닙니다.');
+        var now = Date.now();
         r.status = '환불 완료';
-        r.refunded_at = Date.now();
+        r.refunded_at = now;
+        var o = findOrder(r.order_id);
+        if (o.order_status !== OS.CANCEL) cancelOrder(o, now, r.cancel_type);
+        var g = findGroupBuy(o.group_buy_id);
+        if (g.status !== STATUS.FAIL) recalc(g);
         return r;
       });
     },

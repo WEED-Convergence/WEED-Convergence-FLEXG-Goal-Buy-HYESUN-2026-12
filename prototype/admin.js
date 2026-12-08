@@ -5,7 +5,7 @@
   var main = document.getElementById('main');
 
   var DEFAULTS = {
-    list: { kwType: 'name', kw: '', statuses: [], dateType: 'created', from: '', to: '', visible: 'show', orders: 'all', refund: 'all' }
+    list: { kwType: 'name', kw: '', statuses: [], dateType: 'created', from: '', to: '', orders: 'all', refund: 'all' }
   };
   var state = {
     search: clone(DEFAULTS),
@@ -67,9 +67,17 @@
     var cls = g.status === S.OK ? ' ok' : g.status === S.FAIL ? ' fail' : '';
     return '<div class="bar' + cls + '"><span style="width:' + Math.min(100, rateOf(g)) + '%"></span></div>';
   }
-  var THUMB = ['#F59E0B', '#0EA5E9', '#A855F7', '#EF4444', '#22C55E', '#64748B'];
+  // 상품 썸네일 (샘플 일러스트)
+  var THUMB = {
+    101: '<rect width="52" height="52" fill="#FFF4E0"/><circle cx="20" cy="31" r="12" fill="#F59E0B"/><circle cx="33" cy="29" r="11" fill="#FBBF24"/><path d="M33 18c2-4 6-5 9-4-2 3-5 5-9 4z" fill="#22A35A"/><circle cx="17" cy="27" r="2" fill="#FDE68A"/>',
+    102: '<rect width="52" height="52" fill="#E6F4FB"/><ellipse cx="26" cy="28" rx="17" ry="13" fill="#7C8B94"/><ellipse cx="26" cy="28" rx="11" ry="8" fill="#C9B79C"/><path d="M14 22c6-5 18-5 24 0" stroke="#5E6B73" stroke-width="2" fill="none"/><circle cx="17" cy="35" r="1.5" fill="#5E6B73"/><circle cx="22" cy="38" r="1.5" fill="#5E6B73"/>',
+    103: '<rect width="52" height="52" fill="#F5ECFA"/><path d="M10 32c4-12 20-16 30-9 4 3 4 9-1 12-9 6-25 6-29-3z" fill="#9D4EDD"/><path d="M40 24c3-3 5-6 4-9" stroke="#22A35A" stroke-width="2" fill="none"/><path d="M20 26c3-1 6-1 9 0M18 32c4 1 9 1 13-1" stroke="#7B2CBF" stroke-width="1.5" fill="none"/>',
+    104: '<rect width="52" height="52" fill="#FDECEC"/><ellipse cx="26" cy="29" rx="12" ry="9" fill="#E5533D"/><path d="M14 29l-8-6M14 32l-8 2M14 35l-6 6M38 29l8-6M38 32l8 2M38 35l6 6" stroke="#E5533D" stroke-width="2.5" stroke-linecap="round"/><path d="M20 21l-4-8M32 21l4-8" stroke="#E5533D" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="25" r="1.5" fill="#111827"/><circle cx="30" cy="25" r="1.5" fill="#111827"/>',
+    105: '<rect width="52" height="52" fill="#E8F7EC"/><circle cx="26" cy="28" r="16" fill="#1E8E3E"/><path d="M18 15c-3 8-3 18 0 27M26 12v32M34 15c3 8 3 18 0 27" stroke="#0F5F28" stroke-width="2.5" fill="none"/><path d="M26 12c1-3 3-4 5-4" stroke="#6B4F2A" stroke-width="2" fill="none"/>'
+  };
+  var THUMB_DEFAULT = '<rect width="52" height="52" fill="#F1F2F4"/><rect x="13" y="16" width="26" height="20" rx="2" fill="none" stroke="#9CA3AF" stroke-width="2"/><circle cx="21" cy="23" r="3" fill="#9CA3AF"/><path d="M15 34l8-7 5 4 4-3 6 6" stroke="#9CA3AF" stroke-width="2" fill="none"/>';
   function thumb(p) {
-    return '<div class="thumb" style="background:' + THUMB[p.product_id % THUMB.length] + '">' + esc(p.product_name.charAt(0)) + '</div>';
+    return '<svg class="thumb" viewBox="0 0 52 52" role="img" aria-label="' + esc(p.product_name) + ' 상품 이미지">' + (THUMB[p.product_id] || THUMB_DEFAULT) + '</svg>';
   }
   function gbCode(g) { return 'GB' + g.group_buy_id; }
   function refundOf(db, orderId) { return db.refunds.filter(function (r) { return r.order_id === orderId; })[0]; }
@@ -121,7 +129,7 @@
   /* ---------- 공통 ---------- */
 
   function updateNav(r) {
-    var nav = r.name === 'detail' || r.name === 'edit' ? 'list' : r.name;
+    var nav = r.name === 'detail' || r.name === 'edit' || r.name === 'new' ? 'list' : r.name;
     Array.prototype.forEach.call(document.querySelectorAll('[data-nav]'), function (a) {
       a.classList.toggle('on', a.getAttribute('data-nav') === nav);
     });
@@ -143,8 +151,7 @@
       }
       if (f.statuses.length && f.statuses.indexOf(g.status) < 0) return false;
       if (!inRange(f.dateType === 'end' ? g.end_at : g.created_at, f.from, f.to)) return false;
-      if (f.visible === 'show' && g.deleted_at) return false;
-      if (f.visible === 'hidden' && !g.deleted_at) return false;
+      if (g.deleted_at) return false; // 확정 후 삭제한 건은 판매자 목록에서 숨깁니다.
       if (f.orders === 'yes' && !orders.length) return false;
       if (f.orders === 'no' && orders.length) return false;
       if (f.refund === 'yes' && !pendingRefunds(db, orders)) return false;
@@ -164,11 +171,10 @@
       ) +
       sRow(
         sItem('<select class="select" name="dateType" style="border:0;background:transparent">' + opt('created', '등록일', f.dateType) + opt('end', '마감일', f.dateType) + '</select>', dateRange(f)),
-        sItem('환불 대기', radios('refund', [['all', '전체'], ['yes', '있음']], f.refund))
+        sItem('환불·취소 대기', radios('refund', [['all', '전체'], ['yes', '있음']], f.refund))
       ) +
       sRow(
-        sItem('진행 상태', checks('statuses', [S.ING, S.OK, S.FAIL], f.statuses)),
-        sItem('목록 노출', radios('visible', [['all', '전체'], ['show', '보임'], ['hidden', '숨김']], f.visible))
+        sItem('진행 상태', checks('statuses', [S.ING, S.OK, S.FAIL], f.statuses))
       )
     );
 
@@ -183,26 +189,21 @@
       var waitCnt = orders.filter(function (o) { return o.order_status === OS.WAIT; }).length;
       var refundCnt = pendingRefunds(db, orders);
       var canEdit = g.status === S.ING && !orders.length;
-      return '<tr class="' + (g.deleted_at ? 'is-hidden' : '') + '">' +
+      return '<tr>' +
         '<td><label class="check" style="margin:0"><input type="checkbox" name="sel" value="' + g.group_buy_id + '"> ' + g.group_buy_id + '</label></td>' +
         '<td class="left"><div class="prow">' + thumb(p) + '<div class="pinfo"><span class="tag">[목표 달성형]</span>' +
           '<a class="strong" href="#/detail/' + g.group_buy_id + '">' + esc(p.product_name) + '</a>' +
           '<a class="code-box" href="#/detail/' + g.group_buy_id + '">' + gbCode(g) + ' ›</a></div></div></td>' +
         '<td><div class="qty">' + g.participated_qty + ' / ' + g.target_qty + '개</div>' + bar(g) + '<div class="muted">' + rateOf(g) + '%</div></td>' +
-        '<td><div class="stack">' + stBadge(g.status) + (g.deleted_at ? '<span class="st gray">숨김</span>' : '<span class="muted">보임</span>') + '</div></td>' +
-        '<td>' + orders.length + '건<br>' +
-          (waitCnt && g.status === S.OK && Date.now() >= g.end_at
-            ? '<a class="refund-alert" href="#/detail/' + g.group_buy_id + '" title="판매자 처리 필요 (P-12)">' + waitCnt + '건</a>'
-            : '<span class="muted">' + waitCnt + '건</span>') + '<br>' +
+        '<td>' + stBadge(g.status) + '</td>' +
+        '<td>' + orders.length + '건<br><span class="muted">' + waitCnt + '건</span><br>' +
           (refundCnt ? '<a class="refund-alert" href="#/detail/' + g.group_buy_id + '">' + refundCnt + '건</a>' : '<span class="muted">0건</span>') + '</td>' +
         '<td>' + fmt(g.start_at) + '<br>' + fmt(g.end_at) + '<br>' + countdown(g) + '</td>' +
         '<td>' + fmt(g.created_at) + '<br><span class="muted">' + fmt(g.decided_at) + '</span></td>' +
         '<td><div class="stack">' +
           '<a class="btn btn-sm" href="#/detail/' + g.group_buy_id + '">상세</a>' +
-          (canEdit ? '<a class="btn btn-sm" href="#/edit/' + g.group_buy_id + '">수정</a>' : '<button type="button" class="btn btn-sm" disabled title="참여 주문이 있거나 확정되어 수정할 수 없습니다. (P-02, P-05)">수정</button>') +
-          (g.deleted_at
-            ? '<button type="button" class="btn btn-sm btn-line" data-action="restore" data-id="' + g.group_buy_id + '">숨김 해제</button>'
-            : '<button type="button" class="btn btn-sm btn-red" data-action="delete" data-id="' + g.group_buy_id + '">삭제</button>') +
+          (canEdit ? '<a class="btn btn-sm" href="#/edit/' + g.group_buy_id + '">수정</a>' : '<button type="button" class="btn btn-sm" disabled title="참여 주문이 있거나 확정되어 수정할 수 없습니다.">수정</button>') +
+          '<button type="button" class="btn btn-sm btn-red" data-action="delete" data-id="' + g.group_buy_id + '">삭제</button>' +
         '</div></td></tr>';
     }).join('');
 
@@ -212,7 +213,7 @@
       '<ul class="notes">' +
         '<li>목표 수량에 도달하면 즉시 주문이 확정되고, 마감 시각까지 미달이면 참여 주문을 모두 자동 취소·환불합니다.</li>' +
         '<li>참여 주문이 1건이라도 있으면 목표 수량과 진행 기간을 변경할 수 없습니다. 확정된 목표 달성형 공동구매는 삭제하면 목록에서만 숨깁니다. <a href="../index.html#policy">정책 보기</a></li>' +
-        '<li>환불 대기는 판매자가 직접 환불해야 하는 무통장입금·가상계좌 주문 수입니다. 숫자를 누르면 상세에서 주문별로 처리합니다.</li>' +
+        '<li>환불·취소 대기는 판매자가 환불하면서 취소해야 하는 무통장입금·가상계좌 주문 수입니다. 숫자를 누르면 상세에서 주문별로 처리합니다.</li>' +
       '</ul>' +
       '<div class="bulk"><div class="bulk-left"><span class="bulk-label">선택한 항목</span>' +
         '<button type="button" class="btn" data-action="bulk-delete">선택 삭제</button></div>' +
@@ -220,7 +221,7 @@
           '<select class="select w-120" data-action="sort">' + opt('recent', '최근 등록순', state.sort) + opt('deadline', '마감 임박순', state.sort) + opt('rate', '달성률 높은순', state.sort) + '</select>' +
           '<select class="select w-120" data-action="page-size">' + [10, 20, 50, 100].map(function (n) { return opt(n, n + '개씩 보기', state.pageSize); }).join('') + '</select></div></div>' +
       '<table class="list"><colgroup><col style="width:76px"><col><col style="width:150px"><col style="width:90px"><col style="width:80px"><col style="width:150px"><col style="width:120px"><col style="width:76px"></colgroup>' +
-        '<thead><tr><th><label class="check" style="margin:0"><input type="checkbox" data-action="check-all"> 번호</label></th><th>상품정보<br>코드</th><th>참여 수량 / 목표 수량<br>달성률</th><th>진행 상태<br>목록 노출</th><th>참여 주문<br>입금 대기<br>환불 대기</th><th>시작일<br>마감일<br>남은 시간</th><th>등록일<br>확정일</th><th>관리</th></tr></thead>' +
+        '<thead><tr><th><label class="check" style="margin:0"><input type="checkbox" data-action="check-all"> 번호</label></th><th>상품정보<br>코드</th><th>참여 수량 / 목표 수량<br>달성률</th><th>진행 상태</th><th>참여 주문<br>입금 대기<br>환불·취소 대기</th><th>시작일<br>마감일<br>남은 시간</th><th>등록일<br>확정일</th><th>관리</th></tr></thead>' +
         '<tbody>' + (body || '<tr><td colspan="8" class="empty">검색 결과가 없습니다.</td></tr>') + '</tbody></table>' +
       pager(state.page, pages);
   }
@@ -247,24 +248,30 @@
       ? { product_id: g.product_id, target_qty: g.target_qty, start_at: g.start_at, end_at: g.end_at }
       : { product_id: '', target_qty: '', start_at: start.getTime(), end_at: start.getTime() + 3 * 86400000 });
     var dis = locked ? ' disabled' : '';
-    var options = '<option value="">상품 선택</option>' + db.products.map(function (p) {
-      return '<option value="' + p.product_id + '"' + (Number(d.product_id) === p.product_id ? ' selected' : '') + '>' + esc(p.product_name) + ' (' + GB.won(p.price) + ')</option>';
-    }).join('');
+    var picked = d.product_id ? GB.product(Number(d.product_id)) : null;
+    // 상품은 기존 FLEXG 상품찾기 팝업으로 불러옵니다. 프로토타입에서는 샘플 상품을 차례로 불러옵니다.
+    var productCtrl = '<input type="hidden" name="product_id" value="' + (picked ? picked.product_id : '') + '">' +
+      (picked
+        ? '<div class="picked">' + thumb(picked) + '<div class="pinfo"><span class="strong">' + esc(picked.product_name) + '</span>' +
+            '<span class="muted">상품코드 P' + picked.product_id + ' · 판매가 ' + GB.won(picked.price) + '</span></div>' +
+            (locked ? '' : '<button type="button" class="btn btn-sm btn-red" data-action="remove-product">삭제</button>') + '</div>'
+        : '<button type="button" class="btn" data-action="load-product">상품 불러오기 <span class="arrow">›</span></button>' +
+          '<div class="help">기존 상품찾기 팝업에서 상품을 선택합니다.</div>');
 
     return '<div class="sec-title">' + (g ? '목표 달성형 공동구매 수정' : '목표 달성형 공동구매 등록') + (g ? ' <small>' + gbCode(g) + '</small>' : '') + '</div>' +
-      '<ul class="notes"><li>목표 수량과 진행 기간을 정합니다. 참여 주문이 1건이라도 생기면 바꿀 수 없습니다. (P-02)</li>' +
-        '<li>상품 상세에 참여 수량, 목표 수량, 마감 일시, 미달 시 취소·전액 환불 안내가 고정으로 표시되며 숨길 수 없습니다. (P-10)</li></ul>' +
+      '<ul class="notes"><li>목표 수량과 진행 기간을 정합니다. 참여 주문이 1건이라도 생기면 바꿀 수 없습니다.</li>' +
+        '<li>상품 상세에 참여 수량, 목표 수량, 마감 일시, 미달 시 취소·전액 환불 안내가 고정으로 표시되며 숨길 수 없습니다.</li></ul>' +
       (state.formErrors ? '<div class="flash error">' + esc(state.formErrors) + '</div>' : '') +
-      (locked ? '<div class="notice">' + (g.status !== S.ING ? '확정된 목표 달성형 공동구매는 바뀌지 않습니다. (P-05)' : '참여 주문이 1건 이상 있어 목표 수량과 진행 기간을 변경할 수 없습니다. (P-02)') + '</div>' : '') +
+      (locked ? '<div class="notice">' + (g.status !== S.ING ? '확정된 목표 달성형 공동구매는 바뀌지 않습니다.' : '참여 주문이 1건 이상 있어 목표 수량과 진행 기간을 변경할 수 없습니다.') + '</div>' : '') +
       '<form class="form-box" id="gb-form" data-id="' + (g ? g.group_buy_id : '') + '" novalidate>' +
-        '<div class="f-row"><span class="s-label">상품<span class="req">*</span></span><div class="f-ctrl"><select class="select w-340" name="product_id"' + dis + '>' + options + '</select></div></div>' +
+        '<div class="f-row"><span class="s-label">상품<span class="req">*</span></span><div class="f-ctrl">' + productCtrl + '</div></div>' +
         '<div class="f-row"><span class="s-label">목표 수량<span class="req">*</span></span><div class="f-ctrl">' +
           '<input class="input w-160" type="number" name="target_qty" min="1" step="1" value="' + esc(d.target_qty) + '" placeholder="예: 50"' + dis + '> 개' +
-          '<div class="help">1 이상의 정수. 참여 수량이 이 수량에 도달하는 즉시 달성으로 확정되고 주문이 확정됩니다. (P-01, P-05)</div></div></div>' +
+          '<div class="help">1 이상의 정수. 참여 수량이 이 수량에 도달하는 즉시 달성으로 확정되고 주문이 확정됩니다.</div></div></div>' +
         '<div class="f-row"><span class="s-label">진행 기간<span class="req">*</span></span><div class="f-ctrl">' +
           '<input class="input w-200" type="datetime-local" name="start_at" value="' + (d.start_at ? toInput(d.start_at) : '') + '"' + dis + '> ~ ' +
           '<input class="input w-200" type="datetime-local" name="end_at" value="' + (d.end_at ? toInput(d.end_at) : '') + '"' + dis + '>' +
-          '<div class="help">마감 일시까지 목표 수량에 도달하지 못하면 참여 주문을 모두 자동 취소하고 전액 환불합니다. (P-08)</div></div></div>' +
+          '<div class="help">마감 일시까지 목표 수량에 도달하지 못하면 참여 주문을 모두 자동 취소하고 전액 환불합니다.</div></div></div>' +
         '<div class="f-row"><span class="s-label">상품 상세 안내</span><div class="f-ctrl" style="padding-top:9px">고정 표시 (숨길 수 없음)</div></div>' +
       '</form>' +
       '<div class="center-btns" style="margin-top:28px"><a class="btn btn-reset btn-lg" href="' + (g ? '#/detail/' + g.group_buy_id : '#/list') + '">' + (g ? '취소' : '목록') + '</a>' +
@@ -281,7 +288,6 @@
     var orders = GB.ordersOf(id).slice().sort(function (a, b) { return b.ordered_at - a.ordered_at; });
     var logs = db.statusLogs.filter(function (l) { return l.group_buy_id === id; });
     var refundCnt = pendingRefunds(db, orders);
-    var sellerCnt = orders.filter(function (o) { return o.order_status === OS.WAIT && Date.now() >= g.end_at && g.status === S.OK; }).length;
     var ended = Date.now() >= g.end_at;
     var waitQty = orders.filter(function (o) { return o.order_status === OS.WAIT; }).reduce(function (s, o) { return s + o.quantity; }, 0);
     var canEdit = g.status === S.ING && !orders.length;
@@ -290,25 +296,22 @@
     var orderRows = orders.map(function (o) {
       var c = GB.customer(o.customer_id);
       var canDeposit = o.order_status === OS.WAIT && !ended && g.status !== S.FAIL;
-      var needsSeller = o.order_status === OS.WAIT && ended && g.status === S.OK; // P-12
-      var canCancel = o.order_status !== OS.CANCEL && g.status !== S.FAIL && !needsSeller;
       var r = refundOf(db, o.order_id);
       var refundPending = r && r.status === '처리 대기';
+      var canCancel = o.order_status !== OS.CANCEL && g.status !== S.FAIL && !refundPending;
       var refundHtml = !r ? ''
-        : refundPending ? '<span class="refund-alert">환불 대기 (판매자 처리)</span>'
-        : '<span class="muted">' + (r.process_type === '자동 환불' ? '자동 환불 완료' : '환불 완료') + '</span>';
-      if (needsSeller) refundHtml = '<span class="refund-alert">판매자 처리 필요</span>';
-      return '<tr' + (refundPending || needsSeller ? ' class="row-alert"' : '') + '><td>' + o.order_id + '</td><td>' + payPill(o.payment_method) + '</td>' +
+        : refundPending ? '<span class="refund-alert">환불·취소 대기 (' + esc(r.cancel_type) + ')</span>'
+        : '<span class="muted">' + (r.process_type === '자동 환불' ? '자동 환불 완료' : '판매자 환불 완료') + '</span>';
+      return '<tr' + (refundPending ? ' class="row-alert"' : '') + '><td>' + o.order_id + '</td><td>' + payPill(o.payment_method) + '</td>' +
         '<td><span class="strong">' + esc(c.customer_name) + '</span><br><span class="muted">' + esc(c.phone) + '</span></td>' +
         '<td>' + o.quantity + '개<br>' + GB.won(o.amount) + '</td>' +
         '<td><div class="stack">' + orderBadge(o.order_status) + (o.cancel_type ? '<span class="muted">' + esc(o.cancel_type) + '</span>' : '') + refundHtml + '</div></td>' +
         '<td>' + fmt(o.ordered_at) + '<br><span class="muted">' + fmt(o.paid_at) + '</span></td>' +
         '<td>' + fmt(o.confirmed_at) + '<br><span class="muted">' + fmt(o.canceled_at) + '</span></td>' +
         '<td><div class="stack">' +
-          (needsSeller ? '<button type="button" class="btn btn-sm btn-red" data-action="seller-cancel" data-id="' + o.order_id + '">판매자 취소</button>' : '') +
-          (o.order_status === OS.WAIT && !needsSeller ? '<button type="button" class="btn btn-sm" data-action="deposit" data-id="' + o.order_id + '"' + (canDeposit ? '' : ' disabled title="마감 시각 이후에는 결제할 수 없습니다. (P-04)"') + '>입금 확인</button>' : '') +
+          (o.order_status === OS.WAIT ? '<button type="button" class="btn btn-sm" data-action="deposit" data-id="' + o.order_id + '"' + (canDeposit ? '' : ' disabled title="마감 시각 이후에는 결제할 수 없습니다."') + '>입금 확인</button>' : '') +
           (canCancel ? '<button type="button" class="btn btn-sm btn-red" data-action="cancel" data-id="' + o.order_id + '">고객 취소</button>' : '') +
-          (refundPending ? '<button type="button" class="btn btn-sm btn-green" data-action="refund" data-id="' + r.refund_id + '" data-order="' + o.order_id + '">이 주문 환불 완료</button>' : '') +
+          (refundPending ? '<button type="button" class="btn btn-sm btn-green" data-action="refund" data-id="' + r.refund_id + '" data-order="' + o.order_id + '">환불 후 취소</button>' : '') +
           (!canCancel && !refundPending && o.order_status !== OS.WAIT ? '-' : '') +
         '</div></td></tr>';
     }).join('');
@@ -323,9 +326,7 @@
     return '<div class="sec-head"><div class="sec-title">목표 달성형 공동구매 상세 <small>' + gbCode(g) + '</small></div><div class="bulk-right">' +
         '<a class="btn btn-line" href="#/list">목록</a>' +
         (canEdit ? '<a class="btn" href="#/edit/' + g.group_buy_id + '">수정</a>' : '') +
-        (g.deleted_at
-          ? '<button type="button" class="btn btn-line" data-action="restore" data-id="' + g.group_buy_id + '">숨김 해제</button>'
-          : '<button type="button" class="btn btn-red" data-action="delete" data-id="' + g.group_buy_id + '">삭제</button>') +
+        (g.deleted_at ? '' : '<button type="button" class="btn btn-red" data-action="delete" data-id="' + g.group_buy_id + '">삭제</button>') +
       '</div></div>' + flashHtml() +
 
       '<form class="tool" id="order-form" data-id="' + g.group_buy_id + '">' +
@@ -339,7 +340,7 @@
       '</form>' +
 
       '<div class="sec"><div class="sec-title">참여 현황</div><div class="stats">' +
-        '<div class="stat"><div class="label">목표 수량</div><div class="value">' + g.target_qty + '개</div><div class="sub">등록 시 설정 (P-01)</div></div>' +
+        '<div class="stat"><div class="label">목표 수량</div><div class="value">' + g.target_qty + '개</div><div class="sub">등록 시 설정</div></div>' +
         '<div class="stat"><div class="label">참여 수량</div><div class="value">' + g.participated_qty + '개</div><div class="sub">결제 완료 기준' + (waitQty ? ' · 입금 대기 ' + waitQty + '개 제외' : '') + '</div></div>' +
         '<div class="stat"><div class="label">달성률</div><div class="value">' + rateOf(g) + '%</div>' + bar(g).replace('margin: 4px auto', '') + '</div>' +
         '<div class="stat"><div class="label">진행 상태</div><div class="value" style="font-size:16px;margin-top:8px">' + stBadge(g.status) + (g.deleted_at ? ' <span class="st gray">숨김</span>' : '') + '</div><div class="sub">' + (g.decided_at ? '확정 ' + fmt(g.decided_at) : '확정 전') + '</div></div>' +
@@ -353,14 +354,13 @@
       '</table></div>' +
 
       '<div class="sec"><div class="sec-title">참여 주문 리스트 <small>전체 ' + orders.length + '건</small></div>' +
-        (sellerCnt ? '<div class="notice">달성 후 마감까지 입금하지 않은 무통장입금·가상계좌 주문이 ' + sellerCnt + '건 있습니다. 마감 이후에는 결제할 수 없으니 고객과 확인한 뒤 [판매자 취소]로 처리해 주세요. (P-04, P-12)</div>' : '') +
-        (refundCnt ? '<div class="notice">판매자가 직접 환불해야 하는 무통장입금·가상계좌 주문이 ' + refundCnt + '건 있습니다. 고객 계좌로 환불한 뒤 해당 주문의 [이 주문 환불 완료]를 눌러 주세요. 다른 주문에는 영향이 없습니다. (P-08)</div>' : '') +
+        (refundCnt ? '<div class="notice">판매자가 환불하면서 취소해야 하는 무통장입금·가상계좌 주문이 ' + refundCnt + '건 있습니다. 고객 계좌로 환불한 뒤 해당 주문의 [환불 후 취소]를 누르면 그 주문이 취소됩니다. 다른 주문에는 영향이 없습니다.</div>' : '') +
         '<table class="list"><thead><tr><th>주문번호</th><th>결제수단</th><th>고객<br>휴대폰</th><th>주문 수량<br>결제 금액</th><th>주문 상태<br>취소 유형</th><th>주문일<br>결제일</th><th>확정일<br>취소일</th><th>관리</th></tr></thead>' +
         '<tbody>' + (orderRows || '<tr><td colspan="8" class="empty">참여 주문이 없습니다. 위의 테스트 도구로 주문을 만들어 보세요.</td></tr>') + '</tbody></table></div>' +
 
       '<div class="sec"><div class="sec-title">상태 이력</div>' +
         '<table class="list"><thead><tr><th>번호</th><th>상태 변경</th><th>사유</th><th>변경 일시</th></tr></thead>' +
-        '<tbody>' + (logRows || '<tr><td colspan="4" class="empty">아직 확정되지 않았습니다. 상태는 달성 또는 미달 취소로 한 번만 바뀝니다. (P-05)</td></tr>') + '</tbody></table></div>';
+        '<tbody>' + (logRows || '<tr><td colspan="4" class="empty">아직 확정되지 않았습니다. 상태는 달성 또는 미달 취소로 한 번만 바뀝니다.</td></tr>') + '</tbody></table></div>';
 
   }
 
@@ -389,9 +389,9 @@
 
   function resultMessage(o, beforeStatus) {
     var g = GB.groupBuy(o.group_buy_id);
-    if (o.order_status === OS.WAIT) return '주문 ' + o.order_id + '이 입금 대기로 접수되었습니다. 입금 확인 전까지 참여 수량에 포함되지 않습니다. (P-04)';
-    if (beforeStatus === S.ING && g.status === S.OK) return '목표 수량에 도달해 달성으로 확정되었습니다. 참여 주문을 모두 확정하고 주문 확정 알림톡을 보냈습니다. (P-05, P-06, P-07)';
-    if (g.status === S.OK) return '달성 후 결제된 주문이라 결제 즉시 확정하고 알림톡을 보냈습니다. (P-06, P-07)';
+    if (o.order_status === OS.WAIT) return '주문 ' + o.order_id + '이 입금 대기로 접수되었습니다. 입금 확인 전까지 참여 수량에 포함되지 않습니다.';
+    if (beforeStatus === S.ING && g.status === S.OK) return '목표 수량에 도달해 달성으로 확정되었습니다. 참여 주문을 모두 확정하고 주문 확정 알림톡을 보냈습니다.';
+    if (g.status === S.OK) return '달성 후 결제된 주문이라 결제 즉시 확정하고 알림톡을 보냈습니다.';
     return '결제가 완료되었습니다. 참여 수량 ' + g.participated_qty + ' / ' + g.target_qty + '개.';
   }
 
@@ -406,6 +406,25 @@
     if (action === 'check-all' || action === 'sort' || action === 'page-size') return;
     if (action === 'page') { state.page = id; render(); return; }
 
+    if (action === 'load-product' || action === 'remove-product') {
+      var f = document.getElementById('gb-form');
+      var data = {
+        product_id: '',
+        target_qty: f.target_qty.value === '' ? '' : Number(f.target_qty.value),
+        start_at: fromInput(f.start_at.value),
+        end_at: fromInput(f.end_at.value)
+      };
+      if (action === 'load-product') {
+        // 기존 상품찾기 팝업 대신: 샘플 상품을 차례로 불러옵니다.
+        var list = GB.get().products;
+        state.productCursor = ((state.productCursor || 0) % list.length);
+        data.product_id = list[state.productCursor].product_id;
+        state.productCursor += 1;
+      }
+      state.formData = data;
+      render();
+      return;
+    }
     if (action === 'quick') {
       var form = el.closest('form');
       var days = el.getAttribute('data-days');
@@ -429,43 +448,41 @@
         var g = GB.groupBuy(id);
         var msg = g.status === S.ING
           ? '이 목표 달성형 공동구매를 삭제합니다. 되돌릴 수 없습니다.'
-          : '확정된 목표 달성형 공동구매는 데이터를 남기고 목록과 상품 상세에서만 숨깁니다. (P-11)';
+          : '확정된 목표 달성형 공동구매는 데이터를 남기고 목록과 상품 상세에서만 숨깁니다.';
         if (!confirm(msg + '\n계속할까요?')) return;
         var result = GB.deleteGroupBuy(id);
-        setFlash(result === 'deleted' ? '목표 달성형 공동구매를 삭제했습니다.' : '목표 달성형 공동구매를 숨겼습니다. 목록 노출 "숨김"으로 검색하면 다시 볼 수 있습니다.');
+        setFlash(result === 'deleted' ? '목표 달성형 공동구매를 삭제했습니다.' : '확정된 목표 달성형 공동구매라 데이터는 남기고 목록에서 숨겼습니다.');
         go('#/list');
       } else if (action === 'bulk-delete') {
         var ids = selected();
         if (!ids.length) throw new Error('삭제할 항목을 선택해 주세요.');
-        if (!confirm('선택한 ' + ids.length + '건을 삭제합니다. 진행 중이고 참여 주문이 없으면 삭제, 확정된 건은 숨김 처리합니다. (P-11)\n계속할까요?')) return;
+        if (!confirm('선택한 ' + ids.length + '건을 삭제합니다. 진행 중이고 참여 주문이 없으면 삭제, 확정된 건은 숨김 처리합니다.\n계속할까요?')) return;
         var done = { deleted: 0, hidden: 0 }, fails = [];
         ids.forEach(function (gid) {
           try { done[GB.deleteGroupBuy(gid)] += 1; } catch (err) { fails.push(gbCode({ group_buy_id: gid }) + ': ' + err.message); }
         });
         setFlash('삭제 ' + done.deleted + '건, 숨김 ' + done.hidden + '건' + (fails.length ? '\n처리하지 못한 건\n' + fails.join('\n') : ''), fails.length > 0);
         render();
-      } else if (action === 'restore') {
-        GB.restoreGroupBuy(id); setFlash('숨김을 해제했습니다.'); render();
       } else if (action === 'deposit') {
         var before = GB.groupBuy(GB.order(id).group_buy_id).status;
         setFlash(resultMessage(GB.confirmDeposit(id), before)); render();
-      } else if (action === 'seller-cancel') {
-        if (!confirm('마감까지 입금되지 않은 주문 ' + id + '을 판매자 취소합니다. 결제 전이라 환불할 금액은 없습니다.\n계속할까요?')) return;
-        GB.sellerCancel(id); setFlash('주문 ' + id + '을 판매자 취소로 처리했습니다. (P-12)'); render();
       } else if (action === 'cancel') {
-        if (!confirm('고객 요청으로 이 주문을 취소합니다. 결제된 주문이면 환불이 생성됩니다.\n계속할까요?')) return;
+        if (!confirm('고객 요청으로 이 주문을 취소합니다.\n카드·간편결제는 바로 취소·환불되고, 입금을 마친 무통장입금·가상계좌는 판매자가 환불한 뒤 취소됩니다.\n계속할까요?')) return;
         var oc = GB.customerCancel(id);
         var gc = GB.groupBuy(oc.group_buy_id);
-        setFlash('주문 ' + oc.order_id + '을 취소했습니다. 참여 수량 ' + gc.participated_qty + '개로 차감했습니다. (P-03)' + (gc.status === S.OK ? ' 달성 상태는 그대로 유지됩니다. (P-05)' : '')); render();
+        setFlash(oc.order_status === OS.CANCEL
+          ? '주문 ' + oc.order_id + '을 취소했습니다. 참여 수량 ' + gc.participated_qty + '개로 차감했습니다.' + (gc.status === S.OK ? ' 달성 상태는 그대로 유지됩니다.' : '')
+          : '주문 ' + oc.order_id + '이 환불·취소 대기가 되었습니다. 고객 계좌로 환불한 뒤 [환불 후 취소]를 누르면 취소되고 참여 수량에서 차감됩니다.');
+        render();
       } else if (action === 'refund') {
         var orderNo = el.getAttribute('data-order');
-        if (!confirm('주문 ' + orderNo + '의 금액을 고객 계좌로 환불했나요?\n이 주문만 환불 완료로 바뀌고, 다른 주문에는 영향이 없습니다.')) return;
-        GB.completeRefund(id); setFlash('주문 ' + orderNo + '을 환불 완료로 처리했습니다.'); render();
+        if (!confirm('주문 ' + orderNo + '의 금액을 고객 계좌로 환불했나요?\n이 주문만 환불 완료와 함께 취소되고, 다른 주문에는 영향이 없습니다.')) return;
+        GB.completeRefund(id); setFlash('주문 ' + orderNo + '을 환불 완료하고 취소했습니다.'); render();
       } else if (action === 'end-now') {
         if (!confirm('테스트를 위해 마감 시각을 지금으로 당깁니다.\n계속할까요?')) return;
         var ge = GB.endNow(id);
         setFlash(ge.status === S.FAIL
-          ? '마감되었습니다. 목표 수량에 도달하지 못해 미달 취소로 확정되고, 참여 주문을 자동 취소·환불하고 알림톡을 보냈습니다. (P-05, P-08, P-09)'
+          ? '마감되었습니다. 목표 수량에 도달하지 못해 미달 취소로 확정되고, 참여 주문을 자동 취소·환불하고 알림톡을 보냈습니다.'
           : '마감되었습니다.'); render();
       }
     });
@@ -561,7 +578,7 @@
     if (r.name === 'new' || r.name === 'edit') updateNav(r); else render();
   });
 
-  // 1초마다 마감 시각을 확인합니다. (P-05, P-08, P-09)
+  // 1초마다 마감 시각을 확인합니다.
   setInterval(function () {
     var changed = GB.processDeadlines();
     var r = route();
