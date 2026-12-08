@@ -1,0 +1,7 @@
+{
+  "redirects": [
+    { "source": "/overview.html", "destination": "/#overview", "permanent": false },
+    { "source": "/terms.html", "destination": "/#terms", "permanent": false },
+    { "source": "/policy.html", "destination": "/#policy", "permanent": false }
+  ]
+}
