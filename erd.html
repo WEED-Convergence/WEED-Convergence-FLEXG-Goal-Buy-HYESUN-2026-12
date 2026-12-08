@@ -25,7 +25,7 @@
 
           <div class="erd-legend">
             <span><span class="badge">신규</span>새로 만드는 표</span>
-            <span><span class="badge badge-line">칸 추가</span>FLEXG 표에 칸을 더하는 표</span>
+            <span><span class="badge badge-line">칸 추가</span>FLEXG에 있는 표. <b class="add">추가</b> 표시한 칸만 새로 더하고 나머지는 기존 칸</span>
             <span><span class="badge badge-muted">기존</span>그대로 쓰는 표</span>
           </div>
 
@@ -121,12 +121,12 @@
                 <div class="erd-card-head">주문<span class="badge badge-line">칸 추가</span></div>
                 <ul>
                   <li><span class="k">PK</span>order_id<span class="ko">(주문번호)</span></li>
-                  <li><span class="k">FK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매)</span></li>
+                  <li><span class="k">FK</span>goal_group_buy_id<span class="ko">(목표 달성형 공동구매)</span><span class="add">추가</span></li>
                   <li><span class="k">FK</span>customer_id<span class="ko">(고객)</span></li>
                   <li>quantity<span class="ko">(주문 수량)</span></li>
                   <li>payment_method<span class="ko">(결제 수단)</span></li>
                   <li>order_status<span class="ko">(주문 상태)</span></li>
-                  <li>cancel_type<span class="ko">(취소 이유)</span></li>
+                  <li>cancel_type<span class="ko">(취소 이유)</span><span class="add">추가</span></li>
                 </ul>
               </div>
 
@@ -153,7 +153,7 @@
         <h1>표 구성</h1>
         <ul class="aside-list">
           <li><span class="aside-term">목표 달성형 공동구매 · 신규</span>등록한 건의 상품, 목표 수량, 마감 일시, 참여 수량, 진행 상태. 기존 공동구매 표가 있는지 몰라 따로 만들고, 개발 검토에서 합칠 수 있으면 합칩니다.</li>
-          <li><span class="aside-term">주문 · 칸 추가</span>FLEXG 주문 표에 참여한 목표 달성형 공동구매와 취소 이유 칸을 더합니다.</li>
+          <li><span class="aside-term">주문 · 칸 추가</span>FLEXG에 있는 주문 표를 씁니다. 새로 더하는 칸은 "추가" 표시한 2개(참여한 목표 달성형 공동구매, 취소 이유)뿐이고, 주문 수량·결제 수단·주문 상태 등 나머지는 기존 주문 표에 있는 칸입니다.</li>
           <li><span class="aside-term">진행 상태 이력 · 신규</span>달성·미달로 바뀐 시각과 이유. 문의 대응용 기록입니다.</li>
           <li><span class="aside-term">알림톡 발송 · 신규</span>달성 때 보낸 주문 확정 알림톡 기록입니다.</li>
           <li><span class="aside-term">기존</span>판매자, 상품, 고객, 환불은 그대로 씁니다.</li>

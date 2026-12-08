@@ -494,3 +494,6 @@ td.key .ko {
   font-size: 12px;
 }
 
+
+/* ERD: 기존 표에 새로 더하는 칸 */
+.add { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; margin-left: 6px; border-radius: 3px; background: #4F46E5; color: #FFFFFF; font-size: 10px; font-weight: 600; vertical-align: 1px; }
