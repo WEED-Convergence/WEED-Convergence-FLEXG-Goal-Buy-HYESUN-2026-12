@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var KEY = 'goalbuy-prototype-v6';
+  var KEY = 'goalbuy-prototype-v7';
   var SHOP_NAME = '테스트쇼핑몰';
   var MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 
@@ -317,8 +317,7 @@
     var history = [
       [101, 30, 30, true], [102, 15, 9, false], [103, 20, 20, true], [104, 25, 25, true],
       [105, 30, 12, false], [101, 40, 40, true], [102, 20, 20, true], [103, 30, 18, false],
-      [104, 15, 15, true], [105, 20, 20, true], [101, 25, 10, false], [102, 30, 30, true],
-      [103, 10, 10, true], [104, 40, 22, false], [105, 25, 25, true], [101, 20, 20, true]
+      [101, 25, 10, false], [104, 40, 22, false], [105, 25, 25, true]
     ];
     history.forEach(function (h, i) {
       var startAt = at(-(60 - i * 3) * DAY), endAt = startAt + 2 * DAY;
@@ -330,6 +329,21 @@
         left -= q; step += 1;
       }
       _processDeadlines(now);
+    });
+
+    // 8. 진행 중 여러 건: 목록에서 진행 중 상태를 넉넉히 보기 위한 데이터
+    var ongoing = [
+      // [상품, 목표, 참여, 시작(일 전), 마감(일 후)]
+      [104, 40, 7, 1, 5], [105, 25, 19, 2, 1], [102, 30, 22, 3, 2], [101, 50, 18, 1, 4], [103, 20, 12, 2, 3]
+    ];
+    ongoing.forEach(function (o, i) {
+      var g = _createGroupBuy({ product_id: o[0], target_qty: o[1], start_at: at(-o[3] * DAY), end_at: at(o[4] * DAY + i * HOUR) }, at(-o[3] * DAY - HOUR));
+      var left = o[2], step = 0;
+      while (left > 0) {
+        var q = Math.min(left, 2 + (i + step) % 4);
+        order(g, 1 + (i + step) % 8, q, (i + step) % 3 === 0 ? '간편결제' : '신용카드', at(-o[3] * DAY + (step + 1) * HOUR));
+        left -= q; step += 1;
+      }
     });
 
     // 7. 달성 후 마감, 입금 대기 가상계좌 1건 → 판매자가 직접 취소
