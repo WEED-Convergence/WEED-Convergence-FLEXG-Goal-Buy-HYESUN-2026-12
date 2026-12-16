@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>상품상세 - 목표 달성형 공동구매 정책서</title>
+  <link rel="stylesheet" href="../styles.css">
+</head>
+<body>
+  <div class="layout">
+    <nav class="index">
+      <div class="index-title">목표 달성형 공동구매 정책서</div>
+      <ol class="index-list">
+        <li><a href="../index.html"><span class="index-no">1</span>정책</a></li>
+        <li><a href="../erd.html"><span class="index-no">2</span>데이터 구조(ERD)</a></li>
+        <li><a href="admin.html"><span class="index-no">3</span>프로토타입(어드민)</a></li>
+        <li><a href="../alimtalk.html"><span class="index-no">4</span>알림톡 메시지</a></li>
+        <li><a href="shop.html" aria-current="page"><span class="index-no">5</span>상품상세</a></li>
+      </ol>
+    </nav>
+
+    <main class="content proto">
+      <iframe id="app" title="상품상세 화면" src="shop-app.html"></iframe>
+    </main>
+
+    <aside class="aside">
+      <div class="aside-block">
+        <div class="aside-ref">프로토타입 · 상품상세</div>
+        <h1>화면 설명</h1>
+        <ul class="aside-list">
+          <li><span class="aside-term">대상</span>고객이 샵에서 보는 목표 달성형 공동구매 상품상세입니다. 판매자가 삭제(숨김)한 건은 보이지 않습니다.</li>
+          <li><span class="aside-term">목표 현황</span>현재 참여 수량, 목표 수량, 달성률, 마감 일시와 남은 시간을 보여 줍니다. 참여 수량은 결제 완료 수량만 셉니다.</li>
+          <li><span class="aside-term">꼭 확인해 주세요</span>미달 시 자동 취소·전액 환불, 결제 완료 기준 집계, 무통장입금·가상계좌 입금 기한 안내입니다. 고정 문구이며 판매자가 숨기거나 바꿀 수 없습니다.</li>
+          <li><span class="aside-term">참여 주문</span>로그인한 고객의 이 상품 주문과 상태를 보여 주고, 여기서 주문을 취소할 수 있습니다.</li>
+        </ul>
+      </div>
+
+      <div class="aside-block">
+        <h1>상태별 버튼</h1>
+        <ul class="aside-list">
+          <li><span class="aside-term">진행 중 · [참여하기]</span>결제하면 참여 수량에 더해지고, 목표에 닿는 순간 참여 주문 전체가 확정되고 알림톡이 나갑니다.</li>
+          <li><span class="aside-term">달성 · [구매하기]</span>마감 전까지 계속 살 수 있고, 결제 즉시 주문이 확정되고 알림톡이 나갑니다.</li>
+          <li><span class="aside-term">마감 · 비활성</span>달성 후 마감은 [판매 종료], 미달이면 [목표 미달로 종료]로 바뀌고 결제할 수 없습니다.</li>
+          <li><span class="aside-term">시작 전 · 비활성</span>시작 일시 전에는 [오픈 예정]으로 보입니다.</li>
+        </ul>
+      </div>
+
+      <div class="aside-block">
+        <h1>결제와 취소</h1>
+        <ul class="aside-list">
+          <li><span class="aside-term">카드·간편결제</span>바로 결제 완료되어 참여 수량에 더해집니다. 취소하면 자동 환불되고 참여 수량에서 빠집니다.</li>
+          <li><span class="aside-term">무통장입금·가상계좌</span>입금 대기로 접수되고, 입금이 확인되어야 참여 수량에 더해집니다. 마감까지 입금하지 않으면 자동 취소됩니다.</li>
+          <li><span class="aside-term">입금 후 취소</span>입금을 마친 무통장입금·가상계좌 주문은 "취소 진행 중"으로 바뀌고, 판매자가 환불하면서 취소합니다.</li>
+          <li><span class="aside-term">달성 후 취소</span>고객이 취소해도 달성 상태는 그대로이고 그 주문만 취소됩니다.</li>
+        </ul>
+        <p class="aside-note">어드민 프로토타입과 같은 데이터를 씁니다. 왼쪽 빨간 테스트 도구는 프로토타입에만 있는 기능입니다.</p>
+      </div>
+    </aside>
+  </div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>목표 달성형 공동구매 - 상품상세</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+  <link rel="stylesheet" href="shop.css">
+</head>
+<body>
+  <div class="stage">
+    <form class="tool" id="tool"></form>
+
+    <div class="phone">
+      <div class="phone-screen">
+        <header class="topbar">
+          <span class="ic" aria-label="뒤로">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+          </span>
+          <span class="topbar-title">상품정보</span>
+          <span class="topbar-right">
+            <span class="ic" aria-label="홈">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V20h-5v-5a3 3 0 0 0-6 0v5H4z"/></svg>
+            </span>
+            <span class="ic" aria-label="장바구니">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="5" y="8" width="14" height="12" rx="1"/><path d="M9 8V6a3 3 0 0 1 6 0v2M9 12h6"/></svg>
+            </span>
+          </span>
+        </header>
+        <div class="scroll" id="scroll">
+          <div id="page"></div>
+        </div>
+        <span class="float-live" aria-label="LIVE">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="2" fill="#FFFFFF"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>LIVE
+        </span>
+        <button type="button" class="float-top" data-action="top" aria-label="맨 위로">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+        <div class="cta" id="cta"></div>
+        <div class="sheet-wrap" id="sheet" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>
