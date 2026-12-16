@@ -198,7 +198,7 @@
   function ctaHtml(g, ph) {
     var like = '<button type="button" class="cta-like" aria-label="찜"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#222222" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>';
     var btn;
-    if (ph === 'ing') btn = '<button type="button" class="cta-btn" data-action="open-buy">참여하기</button>';
+    if (ph === 'ing') btn = '<button type="button" class="cta-btn">참여하기</button>';
     else if (ph === 'ok') btn = '<button type="button" class="cta-btn ok" data-action="open-buy">구매하기</button>';
     else if (ph === 'soon') btn = '<button type="button" class="cta-btn" disabled>오픈 예정</button>';
     else if (ph === 'okEnd') btn = '<button type="button" class="cta-btn" disabled>판매 종료</button>';
