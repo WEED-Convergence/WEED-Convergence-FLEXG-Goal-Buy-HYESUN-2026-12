@@ -498,8 +498,73 @@ td.key .ko {
 /* ERD: 기존 표에 새로 더하는 칸 */
 .add { display: inline-flex; align-items: center; height: 16px; padding: 0 5px; margin-left: 6px; border-radius: 3px; background: #4F46E5; color: #FFFFFF; font-size: 10px; font-weight: 600; vertical-align: 1px; }
 
+
+/* 도입 배경 강조 */
+.section.feature {
+  margin-top: 64px;
+  padding: 40px 40px 40px 44px;
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+  border-left: 6px solid #4F46E5;
+  border-radius: 12px;
+}
+
+.section.feature + .section {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.feature-eyebrow {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #4F46E5;
+  margin-bottom: 8px;
+}
+
+.section.feature h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #312E81;
+  margin-bottom: 32px;
+}
+
+.content .feature-sub {
+  font-size: 16px;
+  font-weight: 700;
+  color: #312E81;
+  margin-bottom: 12px;
+}
+
+.section.feature .table-wrap {
+  background: #FFFFFF;
+  border-color: #C7D2FE;
+  margin-bottom: 40px;
+}
+
+.section.feature .table-wrap:last-child {
+  margin-bottom: 0;
+}
+
 .card.highlight {
-  background: #F5F8FF;
-  border-color: #C7D7FE;
-  margin-bottom: 24px;
+  background: #4F46E5;
+  border-color: #4F46E5;
+  color: #FFFFFF;
+  font-size: 16px;
+  line-height: 1.6;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.aside-block.feature {
+  background: #EEF2FF;
+  border: 1px solid #C7D2FE;
+  border-left: 4px solid #4F46E5;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.aside-block.feature .aside-list {
+  background: #FFFFFF;
+  border-color: #C7D2FE;
 }
